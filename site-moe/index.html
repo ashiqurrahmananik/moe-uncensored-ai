@@ -217,6 +217,24 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
             <td><strong>~1.24 tok/s</strong> published base, CPU (63 GB, Ryzen 9 5950X)</td>
             <td><strong>~1.83 tok/s</strong> published base (Ryzen AI Max+ 395)</td>
           </tr>
+          <tr>
+            <td>Mac · 16 GB unified</td>
+            <td>Fits in RAM; published base Qwen3.6-35B: <strong>7.41 tok/s</strong> on an 8 GB M1 (Metal fast mode)</td>
+            <td>Streams from disk — <code>moe check</code> first</td>
+            <td>Streams from disk — <code>moe check</code> first</td>
+          </tr>
+          <tr>
+            <td>Mac · 32–64 GB unified</td>
+            <td>Everything resident; Metal graph fast mode</td>
+            <td>Streams from disk</td>
+            <td><strong>2.24 tok/s</strong> published base, tuned Metal (M5 Max, GLM-5.2 int4)</td>
+          </tr>
+          <tr>
+            <td>Mac · 128 GB unified (Max)</td>
+            <td>Everything resident; the GPU graph sets the speed</td>
+            <td>Measure yours — published DeepSeek figures are Windows-PC based</td>
+            <td><strong>2.24 tok/s</strong> published base (M5 Max, tuned Metal)</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -539,6 +557,10 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
       <details open>
         <summary>Can I check my PC before downloading a 12 GB model?</summary>
         <p>Yes — run <code>moe check</code> first. It measures your CPU, RAM (total and free right now), GPU and disk space, then lists every uncensored model with a verdict: <em>fits in RAM</em>, <em>streams from disk</em>, or <em>cannot run yet</em> (with what it needs), plus the planner's speed estimate and the exact <code>moe setup --model ...</code> command for the recommended one. Nothing is downloaded. <code>moe check --json</code> gives the same result for scripts.</p>
+      </details>
+      <details>
+        <summary>What about Mac PCs?</summary>
+        <p>macOS is supported: Apple Silicon's unified memory is ideal for a model whose experts stream from storage, and `moe check` measures a Mac the same way (the setup's hardware detection reads macOS memory and CPU directly). `moe setup` builds for the CPU by default; the Metal graph builds from source with `METAL=1` (upstream's docs/metal.md and docs/qwen36-metal.md). Published base figures on Mac: Qwen3.6-35B UD-Q4_K_M decodes at 7.41 tok/s on an 8 GB M1 in Metal fast mode, and GLM-5.2 int4 reaches 2.24 tok/s tuned on an M5 Max — your abliterated quant will differ, so run `moe check` and `moe compare`.</p>
       </details>
       <details>
         <summary>Is this really uncensored?</summary>

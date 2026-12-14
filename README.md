@@ -49,6 +49,14 @@ refusal direction, not the geometry or the speed; verify yours with
 | 32 GB RAM · 8–16 GB VRAM | Vulkan tier helps once the card can hold experts | ~1.5–1.6 tok/s published base with CUDA (RTX 5080, 32 GB, two NVMe) | experts stream; VRAM tier keeps the hot ones, measure yours |
 | 64 GB RAM · 24 GB VRAM | ~124 tok/s published base with CUDA (`UD-Q4_K_XL`, RTX PRO 4000 24 GB) | published base: experts mostly stream even here | published base GLM-5.2: 1.83 tok/s on a 128 GB PC (Ryzen AI Max+ 395) |
 | 128 GB RAM | everything resident; the card sets the speed | ~1.24 tok/s published base with 63 GB (Ryzen 9 5950X), CPU only | ~1.83 tok/s published base (GLM-5.2, 128 GB) |
+| Mac · 16 GB unified (M-series) | fits in RAM; published base Qwen3.6-35B UD-Q4_K_M: 7.41 tok/s on an 8 GB M1 (Metal fast mode, after a 512-token prompt) | streams from disk; run `moe check` + `moe compare` for your number | streams from disk; run `moe check` + `moe compare` |
+| Mac · 32–64 GB unified | everything resident; Metal graph in fast mode | streams from disk | published base GLM family: 2.24 tok/s tuned Metal on M5 Max (GLM-5.2 int4) |
+| Mac · 128 GB unified (Max) | everything resident; the GPU graph sets the speed | measure yours (published DeepSeek figures are from Windows PCs) | 2.24 tok/s published base (M5 Max, tuned Metal) |
+
+On macOS the prebuilt Windows engine does not apply: `moe setup` builds for
+the CPU by default, and the Metal graph builds from source with `METAL=1`
+(upstream's `docs/metal.md` / `docs/qwen36-metal.md`). `moe check` measures
+a Mac the same way — run it before downloading.
 
 Configuration detail for the measured row (4-core PC, 16 GB RAM, 2 GB GPU
 card, CPU engine, `--cap 8 --ctx 8192`):
