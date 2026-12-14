@@ -1,6 +1,6 @@
 # What is vendored, and what this project adds
 
-MoE Uncensored is a fork of **colibri** (`https://github.com/JustVugg/colibri`),
+MoE Uncensored AI is a fork of **colibri** (`https://github.com/JustVugg/colibri`),
 Apache License 2.0, Copyright 2026 Vincenzo Fornaro. The full license is in
 `LICENSE`, the attribution in `NOTICE`, and the third-party components in
 `THIRD_PARTY_NOTICES.md`. Those three files are kept in every copy of this

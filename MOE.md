@@ -1,6 +1,6 @@
-# MoE Uncensored — an uncensored coding model on your own PC
+# MoE Uncensored AI — an uncensored coding model on your own PC
 
-MoE Uncensored runs a mixture-of-experts coding model locally, on the machine
+MoE Uncensored AI runs a mixture-of-experts coding model locally, on the machine
 you have, with a model picker that only offers **abliterated (uncensored)**
 checkpoints from Hugging Face. It serves the OpenAI and Anthropic APIs, and it
 includes a terminal coding agent shaped like Claude Code.

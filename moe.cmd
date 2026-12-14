@@ -1,5 +1,5 @@
 @echo off
-rem MoE Uncensored - the command, from the repository folder.
+rem MoE Uncensored AI - the command, from the repository folder.
 rem
 rem     moe                  this help
 rem     moe setup            pick a model, download it, plan it

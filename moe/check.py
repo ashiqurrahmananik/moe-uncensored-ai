@@ -125,7 +125,7 @@ BADGE = {"fits": "fits in RAM", "streams": "streams from disk", "no": "cannot ru
 
 def render(pc, models):
     lines = [
-        "MoE Uncensored — PC capability check (nothing downloaded)",
+        "MoE Uncensored AI — PC capability check (nothing downloaded)",
         "",
         f"  OS        {pc['os']}",
         f"  CPU       {pc['cpu']} ({pc['physical_cores']} physical cores)",

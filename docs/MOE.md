@@ -1,6 +1,6 @@
-# MoE Uncensored — design notes
+# MoE Uncensored AI — design notes
 
-MoE Uncensored is built for one job: run an **uncensored coding model** that
+MoE Uncensored AI is built for one job: run an **uncensored coding model** that
 lives on Hugging Face, optimized for the machine in front of you. The engine,
 the planner, the tiering and the server are vendored from an upstream
 Apache-2.0 project (see `NOTICE` and `docs/UPSTREAM.md`) — what changed is what

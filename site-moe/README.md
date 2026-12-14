@@ -1,4 +1,4 @@
-# MoE Uncensored — website
+# MoE Uncensored AI — website
 
 Static landing page. No build step, no dependencies: `index.html`, `style.css`,
 `app.js`. Open it locally with any static server:
@@ -12,13 +12,13 @@ python -m http.server 8977 --bind 127.0.0.1
 ## Before publishing
 
 1. In `app.js`, set `REPO` to your GitHub repository, e.g.
-   `https://github.com/your-user/moe-uncensored`. Every GitHub link on the page
+   `https://github.com/your-user/moe-uncensored-ai`. Every GitHub link on the page
    (nav button, footer) is rewritten from that one constant, including the
    deep links to `README.md`, `MOE.md`, `docs/MOE.md` and `LICENSE`.
 2. Publish it any way you like:
    - **GitHub Pages (set up):** `.github/workflows/pages-moe.yml` deploys this
      folder on every push to `main` that touches `site-moe/`:
-     `https://ashiqurrahmananik.github.io/moe-uncensored/`
+     `https://ashiqurrahmananik.github.io/moe-uncensored-ai/`
    - **Any static host** (Netlify, Cloudflare Pages, Vercel): point it at this
      folder; there is nothing to build. Pages is free and needs no account
      beyond GitHub, so Vercel is optional.

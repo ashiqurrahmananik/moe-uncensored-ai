@@ -28,7 +28,7 @@ TOOLS = {"agent": "moe.agent", "smoke": "moe.smoke", "compare": "moe.compare",
          "check": "moe.check"}
 
 HELP = """\
-MoE Uncensored - an uncensored coding model on your own PC
+MoE Uncensored AI - an uncensored coding model on your own PC
 
   moe <command> [options]
 

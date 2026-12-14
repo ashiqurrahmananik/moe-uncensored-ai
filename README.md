@@ -1,9 +1,9 @@
-# MoE Uncensored
+# MoE Uncensored AI
 
 **An uncensored coding model on your own PC — no account, no cloud, no
 refusal filter.**
 
-MoE Uncensored picks an abliterated (uncensored) mixture-of-experts coding
+MoE Uncensored AI picks an abliterated (uncensored) mixture-of-experts coding
 model from Hugging Face, plans it for the RAM and disk you actually have, serves
 it through the OpenAI and Anthropic APIs, and gives you a terminal coding agent
 to work with it. It is built for the small PC: 16 GB of RAM, no usable

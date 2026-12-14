@@ -1,9 +1,9 @@
-name: Deploy MoE Uncensored website
+name: Deploy MoE Uncensored AI website
 
 # Publishes site-moe/ to GitHub Pages. One-time repo setup (already done via
 # the API when this was added):
-#   gh api -X POST repos/ashiqurrahmananik/moe-uncensored/pages -f build_type=workflow
-# Live at https://ashiqurrahmananik.github.io/moe-uncensored/
+#   gh api -X POST repos/ashiqurrahmananik/moe-uncensored-ai/pages -f build_type=workflow
+# Live at https://ashiqurrahmananik.github.io/moe-uncensored-ai/
 
 on:
   push:
