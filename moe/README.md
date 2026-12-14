@@ -2,7 +2,8 @@
 
 | file | what it is |
 | --- | --- |
-| `cli.py` | the `moe` command: `setup`, `start`, `stop`, `status`, `agent`, `smoke`, `compare` |
+| `cli.py` | the `moe` command: `setup`, `check`, `start`, `stop`, `status`, `agent`, `smoke`, `compare` |
+| `check.py` | check this PC before downloading: capability + which models fit, stream, or need more RAM/disk |
 | `agent.py` | the terminal coding agent: six tools, a path-checked workspace, a diff and approval before any write |
 | `smoke.py` | is it up, does it code, does it refuse, how many tok/s |
 | `compare.py` | the same weights on the CPU and on Vulkan, timed |

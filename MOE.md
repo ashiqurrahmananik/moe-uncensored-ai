@@ -25,6 +25,7 @@ number) with `moe smoke` and `moe compare` before trusting any of this:
 ## Start it
 
 ```bat
+moe check               :: check this PC first: capability before any download
 moe setup               :: first run: pick a model, download it, plan it
 moe start               :: chat UI at 8790, OpenAI and Anthropic APIs at 8000
 moe stop                :: stop it and release the RAM

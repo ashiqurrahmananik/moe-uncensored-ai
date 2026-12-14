@@ -86,10 +86,16 @@ with `moe smoke`; that is the benchmark.
 ## Quick start (Windows)
 
 ```bat
+moe check             :: first: check this PC before downloading anything
 moe setup               :: pick a model, download it, plan it
 moe start               :: chat UI at http://127.0.0.1:8790, APIs at :8000
 moe agent               :: the coding agent, in this terminal
 ```
+
+`moe check` measures your PC (CPU, RAM total and free, GPU, disk) and lists
+which uncensored models fit in RAM, which stream from disk, and which need
+more RAM or disk — with the planner's speed estimate for each, before a
+single byte is downloaded. Run it first on any new machine.
 
 `moe` is `moe.cmd` in this folder; `python -m moe` does the same without the
 wrapper. `moe setup --list` shows the catalog, `moe status` the running model

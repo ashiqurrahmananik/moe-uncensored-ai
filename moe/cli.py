@@ -24,7 +24,8 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAUNCHER = os.path.join(HERE, "c", "coli")
 SERVER = ("setup", "start", "stop", "status", "logs", "list")
-TOOLS = {"agent": "moe.agent", "smoke": "moe.smoke", "compare": "moe.compare"}
+TOOLS = {"agent": "moe.agent", "smoke": "moe.smoke", "compare": "moe.compare",
+         "check": "moe.check"}
 
 HELP = """\
 MoE Uncensored - an uncensored coding model on your own PC
@@ -32,6 +33,7 @@ MoE Uncensored - an uncensored coding model on your own PC
   moe <command> [options]
 
   setup      choose a model, download it, plan it, save the run config
+  check      check this PC before downloading: RAM, CPU, GPU, disk, which models fit
   start      start the server: chat UI at 8790, OpenAI and Anthropic at 8000
   stop       stop it (and release the RAM)
   status     is it up, which model, how fast the last turn was

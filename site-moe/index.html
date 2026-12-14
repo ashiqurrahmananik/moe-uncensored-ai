@@ -53,7 +53,8 @@
           <span class="install-title">Windows 11 · Python 3.10+</span>
           <button class="copy-btn" data-copy-target="hero-cmd">copy</button>
         </div>
-        <pre class="install-body" id="hero-cmd"><span class="prompt">$</span> moe setup      <span class="cmt"># pick a model, download it, plan it</span>
+        <pre class="install-body" id="hero-cmd"><span class="prompt">$</span> moe check      <span class="cmt"># check this PC first — before any download</span>
+<span class="prompt">$</span> moe setup      <span class="cmt"># pick a model, download it, plan it</span>
 <span class="prompt">$</span> moe start      <span class="cmt"># chat UI :8790 · OpenAI + Anthropic :8000</span>
 <span class="prompt">$</span> moe agent      <span class="cmt"># the coding agent, in this terminal</span></pre>
       </div>
@@ -497,9 +498,10 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
       <li>
         <span class="tl-n">1</span>
         <div>
-          <h3>Choose and plan</h3>
-          <pre class="mini-cmd"><span class="prompt">$</span> moe setup</pre>
-          <p>The uncensored catalog loads, you pick a quant (Enter takes the recommendation), the model downloads with resume, and the planner writes the run config for this machine. <code>moe setup --list</code> shows the estimates first.</p>
+          <h3>Check your PC, then choose and plan</h3>
+          <pre class="mini-cmd"><span class="prompt">$</span> moe check
+<span class="prompt">$</span> moe setup</pre>
+          <p><code>moe check</code> runs before any download: it measures your CPU, RAM (total and free), GPU and disk, then lists which uncensored models fit in RAM, which stream from disk, and which need more — with the planner’s speed estimate for each. Only then does <code>moe setup</code> show the catalog, download your pick with resume, and write the run config for this machine.</p>
         </div>
       </li>
       <li>
@@ -535,6 +537,10 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
 
     <div class="faq">
       <details open>
+        <summary>Can I check my PC before downloading a 12 GB model?</summary>
+        <p>Yes — run <code>moe check</code> first. It measures your CPU, RAM (total and free right now), GPU and disk space, then lists every uncensored model with a verdict: <em>fits in RAM</em>, <em>streams from disk</em>, or <em>cannot run yet</em> (with what it needs), plus the planner's speed estimate and the exact <code>moe setup --model ...</code> command for the recommended one. Nothing is downloaded. <code>moe check --json</code> gives the same result for scripts.</p>
+      </details>
+      <details>
         <summary>Is this really uncensored?</summary>
         <p>The weights are an abliteration: the refusal direction was subtracted from the model. On top of that, a short coding system prompt is added by the server only when a request arrives with no system message — never over your agent’s instructions. Turn it off with <code>MOE_PRESET=off</code>. Neither step makes a 3-bit quant accurate: verify exact numbers and rare APIs with tests.</p>
       </details>

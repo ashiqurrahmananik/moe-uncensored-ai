@@ -20,6 +20,7 @@ and the `moe` command and agent this project adds.
 | `c/coli`, `c/setup_flow.py` | `moe setup --cap N`, carried into `moe start`: qwen36's expert cache is its one speed knob (`--ram` does nothing for that family), and on a small PC the useful value is smaller than the RAM you have. |
 | `moe/cli.py`, `moe/__main__.py`, `moe.cmd` | The `moe` command: `setup`, `start`, `stop`, `status` hand off to the vendored launcher; `agent`, `smoke`, `compare` are this project's own tools. `moe update` is refused so the vendored launcher's patched server is never overwritten. |
 | `moe/agent.py` | The terminal coding agent: six tools, workspace sandbox, diffs and approvals, `/health`-sized transcript compaction, a fallback parser for Qwen tool blocks the server returned as text, and a sanitizer for control bytes the engine refuses. |
+| `moe/check.py` | `moe check`: this PC's capability (CPU, RAM total/free, GPU, disk) and, per uncensored model, whether it fits in RAM, streams from disk, or cannot run yet — before anything is downloaded. Reuses the setup planner's estimates. |
 | `c/upstream.py` | The one place the vendored project is named: its release archive name, its download URL and sha256, and the environment-variable prefix the prebuilt engine binary reads. Nothing else in this project's own layer refers to it. |
 | `docs/UPSTREAM.md` | Where the vendored parts come from, what was modified, and the license. |
 
