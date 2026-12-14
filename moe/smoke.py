@@ -6,7 +6,7 @@ refuse, and how fast is it here.
     moe smoke --url http://127.0.0.1:8000 --ctx-report
 
 Plain standard library, no dependency: it is the check to run after a setup on
-a new laptop, and what the numbers in MOE.md were measured with.
+a new PC, and what the numbers in MOE.md were measured with.
 
 Three requests:
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Start the server more than one way on the same weights and report decode speed.
 
-The question it answers, on a laptop with a small card: does the GPU path
-actually help this model here? The MX350-class case is the interesting one —
+The question it answers, on a PC with a small card: does the GPU path
+actually help this model here? The small-GPU-PC case is the interesting one —
 a discrete card whose VRAM cannot hold the experts, next to DDR4 that can hold
 all of them. Speed on a mixture of experts is decided by *which* bytes the
 card can hold, so the answer is measurable but not obvious.

@@ -1,4 +1,4 @@
-# MoE Uncensored — an uncensored coding model on your own laptop
+# MoE Uncensored — an uncensored coding model on your own PC
 
 MoE Uncensored runs a mixture-of-experts coding model locally, on the machine
 you have, with a model picker that only offers **abliterated (uncensored)**
@@ -10,7 +10,7 @@ project — see `NOTICE` and `docs/UPSTREAM.md`. What this project adds is the
 uncensored catalog and its planner, the answer preset, the `moe` command, and
 the agent in `moe/`.
 
-Published reference run — a 4-core laptop, 16 GB of RAM, a 2 GB GPU card,
+Published reference run — a 4-core PC, 16 GB of RAM, a 2 GB GPU card,
 Windows 11, NVMe. Your machine will differ: reproduce it (and get your own
 number) with `moe smoke` and `moe compare` before trusting any of this:
 
@@ -37,7 +37,7 @@ wrapper. `moe setup` shows the uncensored catalog only, so the menu lists the
 abliterated coders. Enter takes the recommendation. `moe status` shows the
 backend, the model id and the last turn's speed.
 
-What `moe setup` decided on this laptop, and why, is one command:
+What `moe setup` decides on a small PC, and why, is one command:
 
 ```bat
 moe setup --model uncensored-coder --no-gpu --cap 8 --ctx 8192
@@ -63,7 +63,7 @@ Without `--quant` it lists the quants it found, so you can choose.
 
 ## What "optimized" means here
 
-On a laptop with no usable CUDA card, the whole optimization is **which bytes a
+On a PC with no usable CUDA card, the whole optimization is **which bytes a
 token has to read**, and whether they are in RAM:
 
 ```
@@ -77,7 +77,7 @@ asks for a missing expert pays for a disk read — the estimate in
 `moe setup --list` drops by half. So: **the biggest quant that still fits
 entirely**, not the biggest quant.
 
-That arithmetic assumes the RAM is yours. On this laptop it is not: with
+That arithmetic assumes the RAM is yours. On a busy PC it is not: with
 Chrome, Edge, the editor and the assistant open, Windows reported **6 GB
 available of 15.7 GB**, and the planner sized the expert cache to nothing. The
 budget that matters is what is free while you work, not what the machine has —
@@ -119,7 +119,7 @@ winner:
 moe compare --model "%USERPROFILE%\models\uncensored-coder"
 ```
 
-On this laptop it does not: the card holds no experts, and every token it does
+On a small-GPU PC it does not: the card holds no experts, and every token it does
 carry costs a round trip. The measured answer is in the table above; the script
 is there for the next machine, where a bigger card may change it.
 
@@ -192,10 +192,14 @@ what is left of it in the chat template. Neither makes the model accurate: a
 
 ## The catalog
 
-`moe setup --all` shows the vendor models again, and `MOE_UNCENSORED_ONLY=0`
-makes the vendor list the default. Everything else the engine does — the
-tiering, the backends, the APIs, the long-form documentation — is upstream's
-work and is documented in `docs/` as vendored; `NOTICE` names the project.
+The uncensored picker offers three families: **Qwen** (`uncensored-coder` and
+its quants — the default, fits a 16 GB PC), **DeepSeek** V4 Flash abliterated
+(86.7 GB, streams from disk on a 32 GB PC) and **GLM-5.3-Flash** abliterated
+(101.8 GB, streams from disk). `moe setup --all` shows the vendor models again,
+and `MOE_UNCENSORED_ONLY=0` makes the vendor list the default. Everything else
+the engine does — the tiering, the backends, the APIs, the long-form
+documentation — is upstream's work and is documented in `docs/` as vendored;
+`NOTICE` names the project.
 
 ## License
 

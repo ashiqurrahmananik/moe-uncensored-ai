@@ -23,7 +23,7 @@ behaviour that matters lives here.
 
 ## The machine you are running on
 
-Assume a small laptop: 4 physical cores, 16 GB of RAM, no usable CUDA card
+Assume a small PC: 4 physical cores, 16 GB of RAM, no usable CUDA card
 (2 GB, below what the engine needs), Vulkan for the GPU path and the CPU for
 the rest. That shapes the advice:
 

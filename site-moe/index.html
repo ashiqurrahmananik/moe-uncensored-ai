@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MoE Uncensored — an uncensored coding model on your own laptop</title>
-<meta name="description" content="MoE Uncensored runs an abliterated Qwen3-Coder-30B-A3B mixture-of-experts model on a 16 GB laptop, with no cloud and no refusal filter. Pick a model from Hugging Face, plan it for your RAM, and code with a terminal agent.">
+<title>MoE Uncensored — an uncensored coding model on your own PC</title>
+<meta name="description" content="MoE Uncensored runs an abliterated Qwen3-Coder-30B-A3B mixture-of-experts model on a 16 GB PC, with no cloud and no refusal filter. Pick a model from Hugging Face, plan it for your RAM, and code with a terminal agent.">
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0d10'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='700' text-anchor='middle' fill='%23ffb454'%3Emoe%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -39,8 +39,8 @@
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span> Apache-2.0 · offline · runs on the laptop you already have</p>
-      <h1>An uncensored coder<br><span class="grad">on your own laptop.</span></h1>
+      <p class="eyebrow"><span class="dot"></span> Apache-2.0 · offline · runs on the PC you already have</p>
+      <h1>An uncensored coder<br><span class="grad">on your own PC.</span></h1>
       <p class="lede">
         MoE Uncensored picks an <strong>abliterated</strong> mixture-of-experts coding model from
         Hugging Face, plans it for the RAM you actually have, and serves it through the
@@ -92,7 +92,7 @@
   </div>
 
   <div class="wrap stats" aria-label="Reference benchmark">
-    <div class="stat"><b>~3.3</b><span>tok/s decode · reference 16 GB laptop</span></div>
+    <div class="stat"><b>~3.3</b><span>tok/s decode · reference 16 GB PC</span></div>
     <div class="stat"><b>30.5B</b><span>parameters, ~3.3B active</span></div>
     <div class="stat"><b>8 / 128</b><span>experts routed per token</span></div>
     <div class="stat"><b>11.9 GB</b><span>model, 8192-token context</span></div>
@@ -152,7 +152,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
     <h2 class="h2">Don’t trust the table.<br>Run the benchmark.</h2>
     <p class="sub">
       Same weights, three configurations, timed from the first streamed token to the last.
-      The table is one published reference run (a 4-core laptop, 16 GB RAM, a 2 GB GPU card) so
+      The table is one published reference run (a 4-core PC, 16 GB RAM, a 2 GB GPU card) so
       you can compare honestly — then run <code>moe smoke</code> on <em>your</em> machine and
       replace these numbers with your own. That is the proof this project offers: everything
       needed to reproduce it, nothing to take on faith.
@@ -175,6 +175,53 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
         <div class="bench-num"><b>~1.3</b> tok/s</div>
       </div>
     </div>
+
+    <h3 class="h3-sub">By PC variant — which model for your RAM and VRAM</h3>
+    <div class="variant-wrap">
+      <table class="variant-table">
+        <thead>
+          <tr><th>PC variant</th><th>Qwen3-Coder abliterated</th><th>DeepSeek V4 Flash abliterated</th><th>GLM abliterated</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>16 GB RAM · no GPU</td>
+            <td><strong>~3.3 tok/s</strong> measured reference, CPU, whole model in RAM</td>
+            <td>Streams from disk — run <code>moe compare</code></td>
+            <td>Streams from disk — run <code>moe compare</code></td>
+          </tr>
+          <tr>
+            <td>32 GB RAM · CPU only</td>
+            <td>Fits fully; fits the Q4 quant in RAM too</td>
+            <td><strong>~0.93 tok/s</strong> published base (Ryzen 7 5800X)</td>
+            <td><strong>~20 s/token</strong> published base, warm (6 cores, 25 GB)</td>
+          </tr>
+          <tr>
+            <td>32 GB RAM · 8–16 GB VRAM</td>
+            <td>Vulkan expert tier once the card holds experts</td>
+            <td><strong>~1.5–1.6 tok/s</strong> published base, CUDA (RTX 5080)</td>
+            <td>VRAM keeps the hot experts; measure yours</td>
+          </tr>
+          <tr>
+            <td>64 GB RAM · 24 GB VRAM</td>
+            <td><strong>~124 tok/s</strong> published base, CUDA (RTX PRO 4000 24 GB, Q4 quant)</td>
+            <td>Experts mostly stream even here</td>
+            <td>GLM-5.2 base: <strong>1.83 tok/s</strong> on a 128 GB PC</td>
+          </tr>
+          <tr>
+            <td>128 GB RAM</td>
+            <td>Everything resident; the card sets the speed</td>
+            <td><strong>~1.24 tok/s</strong> published base, CPU (63 GB, Ryzen 9 5950X)</td>
+            <td><strong>~1.83 tok/s</strong> published base (Ryzen AI Max+ 395)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fineprint">
+      “Measured” = timed by this project on the abliterated weights. “Published base” = the
+      upstream engine’s measured figure for the same architecture and quant class — an
+      abliteration does not change the geometry or the speed. Your PC will differ; the
+      commands below measure it.
+    </p>
 
     <div class="proof-grid">
       <div class="proof-cmd">
@@ -203,7 +250,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
     </div>
     <p class="fineprint">
       Speed on your machine depends on cores, free RAM while you work, and disk. The reference
-      numbers above are one 4-core / 16 GB / 2 GB-GPU laptop; an 8-core machine will be faster,
+      numbers above are one 4-core / 16 GB / 2 GB-GPU PC; an 8-core machine will be faster,
       one that streams experts from disk will be slower. <code>moe compare</code> measures it
       instead of guessing.
     </p>
@@ -215,7 +262,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
       </div>
       <div class="reason">
         <h3>Why more cache is not faster</h3>
-        <p>On a 4-core reference laptop the engine is compute-bound, not bandwidth-bound. Caching 32 expert slots per layer instead of 8 moved decode from ~3.3 to ~2.6 tok/s. <code>--cap 8</code> is the sensible default to start from — measure yours.</p>
+        <p>On a 4-core reference PC the engine is compute-bound, not bandwidth-bound. Caching 32 expert slots per layer instead of 8 moved decode from ~3.3 to ~2.6 tok/s. <code>--cap 8</code> is the sensible default to start from — measure yours.</p>
       </div>
       <div class="reason">
         <h3>Why a 30B model runs at all</h3>
@@ -257,7 +304,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
         </div>
         <div class="step">
           <span class="step-n">02</span>
-          <div><h3>Plan for the RAM you have</h3><p>The planner measures free RAM, picks the quant that fits, and sizes the expert cache. On a busy laptop it is honest about what must stream from disk.</p></div>
+          <div><h3>Plan for the RAM you have</h3><p>The planner measures free RAM, picks the quant that fits, and sizes the expert cache. On a busy PC it is honest about what must stream from disk.</p></div>
         </div>
         <div class="step">
           <span class="step-n">03</span>
@@ -274,6 +321,21 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
     <p class="kicker">the catalog</p>
     <h2 class="h2">Which one fits your machine?</h2>
     <p class="sub">Tell the page how much RAM you can give the model while you work.</p>
+
+    <div class="family-logos">
+      <div class="family-logo">
+        <img src="assets/models/qwen.svg" alt="Qwen logo">
+        <div><b>Qwen</b><span>Qwen3-Coder abliterated — the default, fits a 16 GB PC</span></div>
+      </div>
+      <div class="family-logo">
+        <img src="assets/models/deepseek.svg" alt="DeepSeek logo">
+        <div><b>DeepSeek</b><span>V4 Flash abliterated — 284B, streams from disk on 32 GB PCs</span></div>
+      </div>
+      <div class="family-logo">
+        <img class="logo-dark" src="assets/models/zhipu.jpg" alt="Zhipu (GLM) logo">
+        <div><b>GLM · Zhipu</b><span>GLM-5.3-Flash abliterated — 321B, streams from disk</span></div>
+      </div>
+    </div>
 
     <div class="ram-picker" role="group" aria-label="Choose free RAM">
       <button class="ram-btn" data-ram="4">4 GB</button>
@@ -301,7 +363,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
           <div><dt>Shape</dt><dd>MoE · 30.5B / ~3.3B active</dd></div>
           <div><dt>Context</dt><dd>8192 tokens</dd></div>
         </dl>
-        <p class="model-note">The sweet spot: the biggest quant that still fits a 16 GB laptop.</p>
+        <p class="model-note">The sweet spot: the biggest quant that still fits a 16 GB PC.</p>
       </article>
 
       <article class="model-card">
@@ -313,7 +375,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
           <div><dt>Shape</dt><dd>MoE · 30.5B / ~3.3B active</dd></div>
           <div><dt>Context</dt><dd>8192 tokens</dd></div>
         </dl>
-        <p class="model-note">For 8 GB machines, or a 16 GB laptop with everything open.</p>
+        <p class="model-note">For 8 GB machines, or a 16 GB PC with everything open.</p>
       </article>
 
       <article class="model-card">
@@ -337,7 +399,31 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
           <div><dt>Shape</dt><dd>Dense · 27B</dd></div>
           <div><dt>Speed</dt><dd>~0.1 tok/s on CPU</dd></div>
         </dl>
-        <p class="model-note">Dense is slower per token on a laptop: every weight is read every token.</p>
+        <p class="model-note">Dense is slower per token on a PC: every weight is read every token.</p>
+      </article>
+
+      <article class="model-card">
+        <header><div class="model-name"><img src="assets/models/deepseek.svg" alt="">DeepSeek V4 Flash</div><span class="pill pill-soft">284B · streams</span></header>
+        <p class="model-base">DeepSeek-V4-Flash-0731 abliterated (huihui-ai)</p>
+        <dl>
+          <div><dt>Quant</dt><dd>Q2 GGUF</dd></div>
+          <div><dt>File</dt><dd>86.7 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 284B · 256 experts, top-6</dd></div>
+          <div><dt>RAM</dt><dd>32 GB</dd></div>
+        </dl>
+        <p class="model-note">Publishes ~0.93 tok/s at 32 GB RAM (measured base figure); the experts stream from NVMe. For PCs that want the biggest uncensored model, not the fastest.</p>
+      </article>
+
+      <article class="model-card">
+        <header><div class="model-name"><img class="logo-dark" src="assets/models/zhipu.jpg" alt="">GLM-5.3-Flash</div><span class="pill pill-soft">321B · streams</span></header>
+        <p class="model-base">GLM-5.3-Flash abliterated (huihui-ai, Zhipu)</p>
+        <dl>
+          <div><dt>Quant</dt><dd>UD-IQ2_XXS</dd></div>
+          <div><dt>File</dt><dd>101.8 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 321B · 45 layers</dd></div>
+          <div><dt>RAM</dt><dd>25–32 GB</dd></div>
+        </dl>
+        <p class="model-note">Published base figure: ~20 s per token warm on a 6-core / 25 GB PC with an ordinary disk. A streaming giant — measure yours with <code>moe compare</code>.</p>
       </article>
     </div>
 
@@ -491,7 +577,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
   <div class="wrap foot-grid">
     <div class="foot-brand">
       <a class="brand" href="#top"><span class="brand-mark">moe</span><span class="brand-tail">uncensored</span></a>
-      <p>An uncensored coding model on your own laptop. Apache-2.0.</p>
+      <p>An uncensored coding model on your own PC. Apache-2.0.</p>
     </div>
     <div>
       <h4>Project</h4>
@@ -515,7 +601,7 @@ dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
   </div>
   <div class="wrap foot-bottom">
     <span>MoE Uncensored</span>
-    <span>Reference benchmark: 4-core · 16 GB RAM · 2 GB GPU laptop — run <code>moe smoke</code> to measure yours</span>
+    <span>Reference benchmark: 4-core · 16 GB RAM · 2 GB GPU PC — run <code>moe smoke</code> to measure yours</span>
   </div>
 </footer>
 

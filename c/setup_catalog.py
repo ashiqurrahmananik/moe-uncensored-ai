@@ -132,7 +132,7 @@ CATALOG = (
     # Hugging Face. Same engine, same planner, same speed: an ablation removes a
     # refusal direction from the weights and leaves the geometry, the router and
     # the expert count alone, so a tier plan made for Qwen3-Coder fits these as
-    # it is. The quant is the only thing that decides whether a laptop can run
+    # it is. The quant is the only thing that decides whether a PC can run
     # one: what a token reads has to fit in RAM, or the experts stream.
     CatalogModel(
         id="uncensored-coder", family="qwen36",
@@ -142,11 +142,11 @@ CATALOG = (
         # Same 48 layers, 128 experts, 8 a token as qwen3-coder; the dense part
         # 1.0 GB. At 11.9 GB the whole expert set stays resident in 13 GB of RAM,
         # so a token reads ~1.4 GB and nothing touches the disk: the point of
-        # this quant on a 16 GB laptop, where Q3_K_XL (13.8 GB) does not fit.
+        # this quant on a 16 GB PC, where Q3_K_XL (13.8 GB) does not fit.
         ram_min_gb=11, ram_good_gb=13, dense_gb=1.0, rank=21, size_class="small",
         summary="uncensored Qwen3-Coder, 3-bit imatrix experts, for 16 GB of RAM",
         post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
-        doc="docs/UNCENSORED.md",
+        doc="docs/MOE.md",
         resident_gb=1.02, experts_gb=10.83, dense_read_gb=0.85, active_gb=1.53, layers=48,
         group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
         license_note="abliterated from Qwen3-Coder-30B-A3B-Instruct (Apache-2.0)"),
@@ -158,7 +158,7 @@ CATALOG = (
         ram_min_gb=9, ram_good_gb=11, dense_gb=1.0, rank=17, size_class="small",
         summary="uncensored Qwen3-Coder, 2-bit experts, for 10-12 GB of RAM",
         post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
-        doc="docs/UNCENSORED.md",
+        doc="docs/MOE.md",
         resident_gb=1.02, experts_gb=9.50, dense_read_gb=0.85, active_gb=1.44, layers=48,
         group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
         license_note="abliterated from Qwen3-Coder-30B-A3B-Instruct (Apache-2.0)"),
@@ -170,7 +170,7 @@ CATALOG = (
         ram_min_gb=8, ram_good_gb=22, dense_gb=1.0, rank=23, size_class="small",
         summary="uncensored Qwen3-Coder at 4 bits: the quality one, for 24 GB",
         post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
-        doc="docs/UNCENSORED.md",
+        doc="docs/MOE.md",
         resident_gb=1.02, experts_gb=17.54, dense_read_gb=0.85, active_gb=1.95, layers=48,
         group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
         license_note="abliterated from Qwen3-Coder-30B-A3B-Instruct (Apache-2.0)"),
@@ -184,10 +184,44 @@ CATALOG = (
         ram_min_gb=12, ram_good_gb=14, dense_gb=12.26, rank=22, size_class="small",
         summary="uncensored dense 27B coder with thinking; slower, stronger",
         post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
-        doc="docs/UNCENSORED.md",
+        doc="docs/MOE.md",
         resident_gb=12.26, experts_gb=0.0, dense_read_gb=12.26, active_gb=12.26, layers=64,
         group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated-GGUF",
         license_note="abliterated from a Qwen3.8-27B finetune; check the base model's licence"),
+    CatalogModel(
+        id="uncensored-deepseek-v4-flash", family="deepseek_v4",
+        name="DeepSeek V4 Flash abliterated Q2",
+        repo="huihui-ai/Huihui-DeepSeek-V4-Flash-0731-abliterated-GGUF",
+        include=("DeepSeek-V4-Flash-Q2-0731.gguf",), disk_gb=86.72,
+        # 284B MoE (43 layers, 256 experts, top-6), the same geometry as the
+        # official checkpoint below: the Q2 GGUF is 86.7 GB and streams from the
+        # disk on any PC; the planner measures the real file after download.
+        ram_min_gb=16, ram_good_gb=32, dense_gb=7.9, rank=45, size_class="large",
+        summary="uncensored DeepSeek V4 Flash (284B), 2-bit GGUF; streams from disk, for 32 GB PCs",
+        post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
+        doc="docs/MOE.md",
+        resident_gb=8.0, experts_gb=78.7, dense_read_gb=7.8, active_gb=11.2, layers=43,
+        group="uncensored", origin="Hugging Face: huihui-ai/Huihui-DeepSeek-V4-Flash-0731-abliterated-GGUF",
+        license_note="abliterated from DeepSeek-V4-Flash-0731 (check the base model's licence)"),
+    CatalogModel(
+        id="uncensored-glm-53-flash", family="glm53",
+        name="GLM-5.3-Flash abliterated UD-IQ2_XXS",
+        repo="huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+        include=("UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00001-of-00004.gguf",
+                 "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00002-of-00004.gguf",
+                 "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00003-of-00004.gguf",
+                 "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00004-of-00004.gguf"),
+        disk_gb=101.84,
+        # 321B MoE (45 layers): four shards, 101.8 GB. The dense set holds of
+        # the order of 12-18 GB in RAM (docs/glm53-flash.md measures ~12 GB
+        # resident at int4); the experts stream from the disk.
+        ram_min_gb=25, ram_good_gb=32, dense_gb=18.0, rank=46, size_class="large",
+        summary="uncensored GLM-5.3-Flash (321B), 2-bit experts; streams from disk, for 32 GB PCs",
+        post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
+        doc="docs/MOE.md",
+        resident_gb=18.0, experts_gb=83.8, dense_read_gb=12.0, active_gb=16.0, layers=45,
+        group="uncensored", origin="Hugging Face: huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+        license_note="abliterated from GLM-5.3-Flash (check the base model's licence)"),
     CatalogModel(
         id="qwen38-27b", family="qwen36", name="Qwen3.8-27B UD-Q4_K_XL",
         repo="unsloth/Qwen3.8-27B-GGUF",

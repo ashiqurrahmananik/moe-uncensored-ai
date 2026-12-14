@@ -1,13 +1,23 @@
 # MoE Uncensored
 
-**An uncensored coding model on your own laptop — no account, no cloud, no
+**An uncensored coding model on your own PC — no account, no cloud, no
 refusal filter.**
 
 MoE Uncensored picks an abliterated (uncensored) mixture-of-experts coding
 model from Hugging Face, plans it for the RAM and disk you actually have, serves
 it through the OpenAI and Anthropic APIs, and gives you a terminal coding agent
-to work with it. It is built for the small machine: 16 GB of RAM, no usable
+to work with it. It is built for the small PC: 16 GB of RAM, no usable
 CUDA card, an NVMe drive.
+
+<p align="center">
+  <img src="assets/models/qwen.svg" height="42" alt="Qwen"> &nbsp;&nbsp;
+  <img src="assets/models/deepseek.svg" height="42" alt="DeepSeek"> &nbsp;&nbsp;
+  <img src="assets/models/zhipu.jpg" height="42" alt="Zhipu (GLM)">
+</p>
+<p align="center">
+  <strong>Qwen</strong> · <strong>DeepSeek</strong> · <strong>GLM (Zhipu)</strong> — the three uncensored
+  model families in the catalog. Logos are trademarks of their owners, shown to identify the models.
+</p>
 
 ## Benchmark proof — run it on your machine
 
@@ -20,8 +30,22 @@ moe compare --model "%USERPROFILE%\models\uncensored-coder"
                :: same weights on the CPU and on Vulkan, timed; prints the winner
 ```
 
-Published reference run (one machine, so you can compare honestly) — a 4-core
-laptop, 16 GB RAM, 2 GB GPU card, CPU engine, `--cap 8 --ctx 8192`:
+Published reference figures by PC variant — **measured** where this project
+timed the abliterated weights itself, **published base** where the same
+architecture's upstream figure is quoted (an abliteration changes the weights'
+refusal direction, not the geometry or the speed; verify yours with
+`moe smoke`):
+
+| PC variant | Qwen3-Coder-30B-A3B abliterated (`i1-IQ3_XXS`, 11.9 GB) | DeepSeek V4 Flash abliterated (Q2 GGUF, 86.7 GB) | GLM-5.3-Flash abliterated (`UD-IQ2_XXS`, 101.8 GB) |
+| --- | --- | --- | --- |
+| 16 GB RAM · no GPU (CPU) | **~3.3 tok/s** measured (`--cap 8 --ctx 8192`) | streams from disk; run `moe compare` for your number | streams from disk; run `moe compare` for your number |
+| 32 GB RAM · CPU only | fits fully in RAM; cache it and measure | ~0.93 tok/s published base (Ryzen 7 5800X) | ~20 s/token published base, warm cache (6 cores, 25 GB, ordinary disk) |
+| 32 GB RAM · 8–16 GB VRAM | Vulkan tier helps once the card can hold experts | ~1.5–1.6 tok/s published base with CUDA (RTX 5080, 32 GB, two NVMe) | experts stream; VRAM tier keeps the hot ones, measure yours |
+| 64 GB RAM · 24 GB VRAM | ~124 tok/s published base with CUDA (`UD-Q4_K_XL`, RTX PRO 4000 24 GB) | published base: experts mostly stream even here | published base GLM-5.2: 1.83 tok/s on a 128 GB PC (Ryzen AI Max+ 395) |
+| 128 GB RAM | everything resident; the card sets the speed | ~1.24 tok/s published base with 63 GB (Ryzen 9 5950X), CPU only | ~1.83 tok/s published base (GLM-5.2, 128 GB) |
+
+Configuration detail for the measured row (4-core PC, 16 GB RAM, 2 GB GPU
+card, CPU engine, `--cap 8 --ctx 8192`):
 
 | path | decode |
 | --- | --- |
@@ -54,7 +78,7 @@ ok: 3/3 checks
 | Weights | dense part + 8 expert slots per layer in RAM; the rest are read from the NVMe as the router asks |
 | Context | 8192 tokens |
 
-That a 30B coder runs at all on a 2 GB GPU laptop is the point of a
+That a 30B coder runs at all on a 2 GB-GPU PC is the point of a
 mixture-of-experts model: each token touches a small fraction of the weights.
 What speed *you* get depends on your cores, free RAM and disk — measure it
 with `moe smoke`; that is the benchmark.

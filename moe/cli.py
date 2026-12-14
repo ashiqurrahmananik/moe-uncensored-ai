@@ -27,7 +27,7 @@ SERVER = ("setup", "start", "stop", "status", "logs", "list")
 TOOLS = {"agent": "moe.agent", "smoke": "moe.smoke", "compare": "moe.compare"}
 
 HELP = """\
-MoE Uncensored - an uncensored coding model on your own laptop
+MoE Uncensored - an uncensored coding model on your own PC
 
   moe <command> [options]
 

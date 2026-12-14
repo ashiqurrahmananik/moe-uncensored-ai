@@ -17,7 +17,7 @@ and the `moe` command and agent this project adds.
 | `c/moe_preset.py` | The uncensored coding preset: a system prompt and sampling defaults, applied by the server. |
 | `c/openai_server.py`, `c/coli` | `--preset uncensored` / `MOE_PRESET=uncensored`. `moe setup` turns it on by itself for an uncensored model or an `--hf` one, and keeps it for `moe start`. The variable is stripped before the engine is spawned: the engine rejects variables outside its own vocabulary, and a prompt is not its business. |
 | `c/setup_flow.py` | `install_fork_server()`: `moe start` runs the launcher that shipped with the prebuilt engine, so this fork's `openai_server.py` and `moe_preset.py` are copied next to it — guarded by the release's sha256, and skipped with a warning on a release this fork has not been built against. |
-| `c/coli`, `c/setup_flow.py` | `moe setup --cap N`, carried into `moe start`: qwen36's expert cache is its one speed knob (`--ram` does nothing for that family), and on a small laptop the useful value is smaller than the RAM you have. |
+| `c/coli`, `c/setup_flow.py` | `moe setup --cap N`, carried into `moe start`: qwen36's expert cache is its one speed knob (`--ram` does nothing for that family), and on a small PC the useful value is smaller than the RAM you have. |
 | `moe/cli.py`, `moe/__main__.py`, `moe.cmd` | The `moe` command: `setup`, `start`, `stop`, `status` hand off to the vendored launcher; `agent`, `smoke`, `compare` are this project's own tools. `moe update` is refused so the vendored launcher's patched server is never overwritten. |
 | `moe/agent.py` | The terminal coding agent: six tools, workspace sandbox, diffs and approvals, `/health`-sized transcript compaction, a fallback parser for Qwen tool blocks the server returned as text, and a sanitizer for control bytes the engine refuses. |
 | `c/upstream.py` | The one place the vendored project is named: its release archive name, its download URL and sha256, and the environment-variable prefix the prebuilt engine binary reads. Nothing else in this project's own layer refers to it. |
@@ -44,7 +44,7 @@ heavy ablation can lose some caution on genuinely harmful requests, and a few
 points of benchmark accuracy. That is the trade the model's authors made; this
 project only makes it runnable and reachable from an editor.
 
-## The quant is the whole optimization on a laptop
+## The quant is the whole optimization on a PC
 
 There is no kernel to retune here. A mixture-of-experts coder reads a small
 part of itself per token, and on a machine without a card the question is
@@ -72,9 +72,9 @@ streams.
 
 `moe setup` measures the budget itself (`model_fit`), so the numbers above are
 a guide to the choice, not a substitute for `moe setup --list` on your machine.
-On the laptop this was built for the measured budget was **6 GB, not 13**: with
-a browser, an editor and the assistant running, Windows had 6 GB available of
-15.7 GB. The table above assumes the RAM is yours; when it is not, the engine
+On a busy 16 GB PC the free budget is often far smaller than 13 GB: with
+a browser, an editor and the assistant running, Windows can have ~6 GB
+available of 15.7 GB. That is the budget the planner measures. The table above assumes the RAM is yours; when it is not, the engine
 keeps 8 expert slots a layer (0.66 GB) and reads the rest, and still decodes at
 **3.3 tok/s** because the CPU's arithmetic, not the disk, is the wall.
 
@@ -119,8 +119,11 @@ Turn it off per shell with `MOE_PRESET=off`, or per setup with
 ## Which models, and their licences
 
 The catalog lists four quants of **huihui-ai's Qwen3-Coder-30B-A3B
-abliteration** (Apache-2.0 base) and one of the dense **Qwen3.8-27B-Coder390
-abliteration**. Anything else is one `--hf` away. An abliterated checkpoint
+abliteration** (Apache-2.0 base), one dense **Qwen3.8-27B-Coder390
+abliteration** (`uncensored-coder-27b`), **DeepSeek V4 Flash abliterated**
+(`uncensored-deepseek-v4-flash`, Q2 GGUF, 86.7 GB, streams from disk on a
+32 GB PC) and **GLM-5.3-Flash abliterated** (`uncensored-glm-53-flash`,
+UD-IQ2_XXS, 101.8 GB, streams from disk). Anything else is one `--hf` away. An abliterated checkpoint
 inherits the licence of the base it was made from: check it before you ship
 anything built on one, and note that a community finetune is only as trustworthy
 as its uploader — the GGUF header is parsed, but nobody has audited the weights.

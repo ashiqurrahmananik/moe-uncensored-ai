@@ -1,0 +1,36 @@
+name: Deploy MoE Uncensored website
+
+# Publishes site-moe/ to GitHub Pages. One-time repo setup (already done via
+# the API when this was added):
+#   gh api -X POST repos/ashiqurrahmananik/moe-uncensored/pages -f build_type=workflow
+# Live at https://ashiqurrahmananik.github.io/moe-uncensored/
+
+on:
+  push:
+    branches: [main]
+    paths: ['site-moe/**', '.github/workflows/pages-moe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-moe
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-moe
+      - id: deployment
+        uses: actions/deploy-pages@v4

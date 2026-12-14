@@ -1,4 +1,4 @@
-"""MoE Uncensored: an uncensored coding model on your own laptop.
+"""MoE Uncensored: an uncensored coding model on your own PC.
 
 The package holds this project's own layer -- the terminal agent, the smoke
 test, the benchmark and the `moe` command. The engine and its launcher live

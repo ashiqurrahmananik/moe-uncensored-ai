@@ -87,7 +87,7 @@ const PICKS = {
   8: {
     name: "uncensored-coder-q2",
     tag: "fits in RAM · IQ2_XXS · 8.2 GB",
-    text: "The whole 2-bit model fits with room for the 8192-token context. The fastest option at this size, and the one to pick on an 8 GB machine or a 16 GB laptop with everything open.",
+    text: "The whole 2-bit model fits with room for the 8192-token context. The fastest option at this size, and the one to pick on an 8 GB machine or a 16 GB PC with everything open.",
   },
   16: {
     name: "uncensored-coder",
@@ -97,12 +97,12 @@ const PICKS = {
   32: {
     name: "uncensored-coder",
     tag: "recommended · IQ3_XXS · 11.9 GB",
-    text: "The default fits with a wide margin. At 32 GB you can also take the q4 quant (18.6 GB) entirely in RAM: more accurate, and slower per token because each token reads more bytes.",
+    text: "The default fits with a wide margin. At 32 GB you can also take the q4 quant (18.6 GB) entirely in RAM: more accurate, and slower per token because each token reads more bytes. The streaming giants open up here too: DeepSeek V4 Flash abliterated (86.7 GB) and GLM-5.3-Flash abliterated (101.8 GB) both run from disk on a 32 GB PC.",
   },
   64: {
     name: "uncensored-coder-q4",
     tag: "fits in RAM · Q4_K_M · 18.6 GB",
-    text: "The 4-bit model sits in RAM with room to spare, and the dense 27B abliteration is an option too. Want something else? `moe setup --hf REPO --quant Q` takes any GGUF on Hugging Face.",
+    text: "The 4-bit model sits in RAM with room to spare, and the dense 27B abliteration is an option too. At this size the DeepSeek and GLM giants stream comfortably, and a 24 GB VRAM card changes the Qwen numbers completely (published base: ~124 tok/s with CUDA). Want something else? `moe setup --hf REPO --quant Q` takes any GGUF on Hugging Face.",
   },
 };
 
