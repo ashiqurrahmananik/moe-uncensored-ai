@@ -1,7 +1,7 @@
 /* MoE Uncensored — interactions. No dependencies. */
 
 /* Change this once when you publish. */
-const REPO = "https://github.com/your-github-user/moe-uncensored";
+const REPO = "https://github.com/ashiqurrahmananik/moe-uncensored";
 
 /* ------------------------------------------------------------------ links */
 for (const link of document.querySelectorAll("[data-repo-link]")) {
