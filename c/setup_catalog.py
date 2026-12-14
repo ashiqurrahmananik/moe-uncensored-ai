@@ -24,7 +24,7 @@ from the measurements quoted in README.md and the per-model docs:
 - ram_good_gb: where it runs as the docs measured it: the whole expert set in
   RAM for the small models, a comfortable cache for the large ones.
 
-After the download, `coli setup` runs the real planner (resource_plan.py) on the
+After the download, `moe setup` runs the real planner (resource_plan.py) on the
 files, which is the authority; these numbers only decide what to offer.
 """
 import json
@@ -78,6 +78,15 @@ class CatalogModel:
     # False: listed and installable by id, never the setup's automatic choice (Ternary-Bonsai-2-9B and 4B: fast enough
     # that the choice's weight on speed would put a 4B before far more capable models on an 8 GB laptop)
     default_pick: bool = True
+    # The section this model belongs to in the picker ("" = the curated vendor
+    # list). "uncensored": a community abliteration, weights from Hugging Face,
+    # listed apart because it is a different promise: no refusal tuning, the
+    # vendor's quality minus whatever the ablation costs, and a licence that
+    # follows the base model. `moe setup --uncensored` shows only these.
+    group: str = ""
+    # Where the picker says the weights come from, for the models this project
+    # does not host (an abliterated base is not an official release).
+    origin: str = ""
 
 
 CATALOG = (
@@ -117,6 +126,68 @@ CATALOG = (
         summary="coding model with tool calls, no thinking; int4-gs64 container",
         prebuilt_since="2.0.0", doc="docs/qwen36.md#qwen3-coder-30b-a3b",
         resident_gb=1.85, experts_gb=16.31, dense_read_gb=1.23, active_gb=2.25, layers=48, default_pick=False),
+    # ------------------------------------------------------------------ uncensored
+    #
+    # The community abliterations of the coding models above, weights from
+    # Hugging Face. Same engine, same planner, same speed: an ablation removes a
+    # refusal direction from the weights and leaves the geometry, the router and
+    # the expert count alone, so a tier plan made for Qwen3-Coder fits these as
+    # it is. The quant is the only thing that decides whether a laptop can run
+    # one: what a token reads has to fit in RAM, or the experts stream.
+    CatalogModel(
+        id="uncensored-coder", family="qwen36",
+        name="Qwen3-Coder-30B-A3B abliterated IQ3_XXS",
+        repo="mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+        include=("Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ3_XXS.gguf",), disk_gb=11.85,
+        # Same 48 layers, 128 experts, 8 a token as qwen3-coder; the dense part
+        # 1.0 GB. At 11.9 GB the whole expert set stays resident in 13 GB of RAM,
+        # so a token reads ~1.4 GB and nothing touches the disk: the point of
+        # this quant on a 16 GB laptop, where Q3_K_XL (13.8 GB) does not fit.
+        ram_min_gb=11, ram_good_gb=13, dense_gb=1.0, rank=21, size_class="small",
+        summary="uncensored Qwen3-Coder, 3-bit imatrix experts, for 16 GB of RAM",
+        post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
+        doc="docs/UNCENSORED.md",
+        resident_gb=1.02, experts_gb=10.83, dense_read_gb=0.85, active_gb=1.53, layers=48,
+        group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+        license_note="abliterated from Qwen3-Coder-30B-A3B-Instruct (Apache-2.0)"),
+    CatalogModel(
+        id="uncensored-coder-q2", family="qwen36",
+        name="Qwen3-Coder-30B-A3B abliterated Q2_K_S",
+        repo="mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+        include=("Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q2_K_S.gguf",), disk_gb=10.52,
+        ram_min_gb=9, ram_good_gb=11, dense_gb=1.0, rank=17, size_class="small",
+        summary="uncensored Qwen3-Coder, 2-bit experts, for 10-12 GB of RAM",
+        post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
+        doc="docs/UNCENSORED.md",
+        resident_gb=1.02, experts_gb=9.50, dense_read_gb=0.85, active_gb=1.44, layers=48,
+        group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+        license_note="abliterated from Qwen3-Coder-30B-A3B-Instruct (Apache-2.0)"),
+    CatalogModel(
+        id="uncensored-coder-q4", family="qwen36",
+        name="Qwen3-Coder-30B-A3B abliterated Q4_K_M",
+        repo="mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+        include=("Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_K_M.gguf",), disk_gb=18.56,
+        ram_min_gb=8, ram_good_gb=22, dense_gb=1.0, rank=23, size_class="small",
+        summary="uncensored Qwen3-Coder at 4 bits: the quality one, for 24 GB",
+        post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
+        doc="docs/UNCENSORED.md",
+        resident_gb=1.02, experts_gb=17.54, dense_read_gb=0.85, active_gb=1.95, layers=48,
+        group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+        license_note="abliterated from Qwen3-Coder-30B-A3B-Instruct (Apache-2.0)"),
+    CatalogModel(
+        id="uncensored-coder-27b", family="qwen36",
+        name="Qwen3.8-27B-Coder390 abliterated Q3_K_S",
+        repo="mradermacher/Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated-GGUF",
+        include=("Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated.Q3_K_S.gguf",), disk_gb=12.26,
+        # Dense: every weight is read a token, so it is the smarter model and the
+        # slower one. Offered, not recommended, on anything without a big card.
+        ram_min_gb=12, ram_good_gb=14, dense_gb=12.26, rank=22, size_class="small",
+        summary="uncensored dense 27B coder with thinking; slower, stronger",
+        post_install=(("gguf_link", "gguf.json"),), prebuilt_since="2.4.0",
+        doc="docs/UNCENSORED.md",
+        resident_gb=12.26, experts_gb=0.0, dense_read_gb=12.26, active_gb=12.26, layers=64,
+        group="uncensored", origin="Hugging Face: mradermacher/Huihui-Qwen3.8-27B-Coder390-EfficientThink-abliterated-GGUF",
+        license_note="abliterated from a Qwen3.8-27B finetune; check the base model's licence"),
     CatalogModel(
         id="qwen38-27b", family="qwen36", name="Qwen3.8-27B UD-Q4_K_XL",
         repo="unsloth/Qwen3.8-27B-GGUF",
@@ -423,8 +494,21 @@ def assess(entry, ram_total, disk_free, *, os_name="linux", machine="x86_64",
                     "stream from the SSD (a fast NVMe drive makes it faster)")
 
 
+def uncensored_only_default():
+    """True when the picker offers the uncensored group alone.
+
+    This fork is built for uncensored models from Hugging Face: the vendor list
+    is still in the catalog (`--all`, `--model ID`) but the default menu is the
+    abliterations. MOE_UNCENSORED_ONLY=0 restores the upstream behaviour."""
+    flag = os.environ.get("MOE_UNCENSORED_ONLY")
+    if flag is None:
+        return True
+    return flag.strip().lower() not in ("0", "no", "off", "false", "")
+
+
 def recommend(ram_total, disk_free, *, os_name="linux", machine="x86_64",
-              downloaded=None, include_images=True, fit=None, backends=None):
+              downloaded=None, include_images=True, fit=None, backends=None,
+              only_group=None):
     """Every catalog entry assessed, the default marked.
 
     With `fit` (model_fit.machine_from_hw: the RAM and its measured bandwidth, the cards and
@@ -437,8 +521,12 @@ def recommend(ram_total, disk_free, *, os_name="linux", machine="x86_64",
     Without `fit` (a caller with no machine to measure), the CPU alone with ram_total of RAM at
     model_fit.DEFAULT_RAM_GBS."""
     downloaded = downloaded or {}
+    if only_group is None and uncensored_only_default():
+        only_group = "uncensored"
     rows = []
     for entry in catalog():
+        if only_group and only_group != "*" and entry.group != only_group:
+            continue
         if entry.modality != "text" and not include_images:
             continue
         status, reason = assess(entry, ram_total, disk_free, os_name=os_name, machine=machine,

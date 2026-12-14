@@ -1,0 +1,27 @@
+{
+  // opencode on the local model, in this folder:
+  //   start the server first  ->  moe start --background --no-ui
+  //   then from this folder   ->  opencode
+  // Run `moe status` for the model id the server actually reports; if it is
+  // not `uncensored-coder`, use that id in `model` and under `models`.
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "moe": {
+      "name": "MoE Uncensored (local)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "local",
+        "timeout": false
+      },
+      "models": {
+        "uncensored-coder": {
+          "name": "Qwen3-Coder-30B-A3B abliterated (IQ3_XXS)",
+          "limit": { "context": 8192, "output": 4096 }
+        }
+      }
+    }
+  },
+  "model": "moe/uncensored-coder",
+  "instructions": ["moe/AGENTS.md"]
+}

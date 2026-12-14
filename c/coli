@@ -325,7 +325,7 @@ def is_gliner_decide(model):
         return False
 
 def decision_head_line(model, resolved):
-    """`coli info`'s line for a decision head over a chat model (Clef): what it
+    """`moe info`'s line for a decision head over a chat model (Clef): what it
     adds, and that the chat stays."""
     from family_registry import decision_head_of
     head = decision_head_of(resolved)
@@ -605,6 +605,8 @@ def env_for_engine(a, arch, plan=None):
     env = cuda_device_order(os.environ.copy())
     env.pop(_PROFILE_CAP_ENV,None)
     env.pop(_PLAN_CAP_ENV,None)
+    if getattr(a, "preset", None):
+        env["MOE_PRESET"] = a.preset
     family=family_by_id(arch)
     if family.modality == "image" and getattr(a, "ctx", None):
         sys.exit(f"{C.yel}--ctx does not apply to {family.display_name}:{C.r} an image model has "
@@ -695,7 +697,7 @@ def env_for_engine(a, arch, plan=None):
     if a.temp is not None: env["COLI_TEMP"] = str(a.temp)
     # SNAP is how every engine but GLM learns its model directory. env_for()
     # sets it for GLM and openai_server.py sets it for the gateway, so `coli
-    # chat` and `coli serve` worked while `coli run` handed the sister engines
+    # chat` and `moe serve` worked while `moe run` handed the sister engines
     # an environment without it: OLMoE exited with "started without a model"
     # (#1501, #1600). Set it here, once, for all of them. --model is the
     # directory, same as env_for(): a leftover SNAP must not load another model.
@@ -868,7 +870,7 @@ def dsv4_cuda_available(model=None):
     if sys.platform == "win32":
         # backend_loader_dsv4.c tries the DeepGEMM build first and the generic
         # one second, so either next to the engine starts the tier (the same
-        # two names `coli doctor` accepts).
+        # two names `moe doctor` accepts).
         return any(os.path.exists(os.path.join(os.path.dirname(eng), name))
                    for name in ("coli_cuda_dsv4_dg.dll", "coli_cuda_dsv4.dll"))
     if sys.platform == "linux" and os.path.exists(eng):
@@ -1028,7 +1030,7 @@ def requested_kv_slots(a, env):
     return value
 
 def plan_cuda_enabled(a, arch, env):
-    """Should --auto-tier apply the VRAM tier that `coli plan` printed?
+    """Should --auto-tier apply the VRAM tier that `moe plan` printed?
 
     Yes exactly when the engine that is about to run was built with a GPU
     backend, which is the question the GLM path has always asked
@@ -1065,7 +1067,7 @@ def report_unapplied_vram_tier(plan, gpu_off_by_request=False):
     can act on exactly one of them, so the notice says which: the GPU was turned
     off by request, or the engine binary has no GPU backend to turn on.
 
-    Being told matters because `coli plan` and `coli doctor` print the VRAM tier
+    Being told matters because `moe plan` and `moe doctor` print the VRAM tier
     as part of the plan and --auto-tier is documented as applying that plan. In
     #1581 the tier vanished with nothing on screen connecting the two, and the
     reporter only found it by watching nvidia-smi.
@@ -1229,11 +1231,11 @@ def env_for(a):
             gpu=" · CPU"
         print(f"  {C.dim}[PLAN] RAM {format_bytes(rt['budget_bytes'])} · cap {rt['cache_slots_per_layer']}/layer{gpu}{C.r}",file=sys.stderr)
     else:
-        # Windows: a bare `coli chat` (no --gpu/--vram/--auto-tier) used to ALWAYS
+        # Windows: a bare `moe chat` (no --gpu/--vram/--auto-tier) used to ALWAYS
         # run CPU-only, even on a CUDA build with a GPU present — cuda_binary()
         # returned False on Windows (see above), and nothing set COLI_CUDA without
         # an explicit flag. Now that detection works, auto-enable the GPU when one
-        # is detected so `coli chat` Just Works. Scoped to Windows: Linux already
+        # is detected so `moe chat` Just Works. Scoped to Windows: Linux already
         # has working detection + the explicit-flag UX, and changing bare-chat
         # semantics there is out of scope. Falls back to CPU with a warning if
         # nvidia-smi is missing (discover_gpus can't size VRAM without it).
@@ -1547,7 +1549,7 @@ def cmd_info(a):
         # Multimodal wrappers such as Qwen3.8 keep the language architecture
         # below text_config.  The registry has already resolved that section;
         # using the root here produced a recognized family followed by four
-        # misleading `None` dimensions in `coli info`.
+        # misleading `None` dimensions in `moe info`.
         arch_c=resolved.family_config if resolved else c
         experts=arch_c.get("n_routed_experts",arch_c.get("num_experts"))
         row("model", a.model)
@@ -1594,7 +1596,7 @@ def cmd_info(a):
     print()
 
 def info_image_model(a, family, row):
-    """`coli info` for a text-to-image pipeline: its parts and their weight on
+    """`moe info` for a text-to-image pipeline: its parts and their weight on
     disk, what it produces and where it goes, instead of layers and experts."""
     from image_engine import inspect_image_model, image_dir, TOKENIZER_FILE
     try:
@@ -1658,7 +1660,7 @@ def decision_weights(model):
     return params, os.path.getsize(os.path.join(model, "model.safetensors"))
 
 def info_decision_model(a, resolved, row):
-    """`coli info` for a decision model: the encoder, the head's budget, what it
+    """`moe info` for a decision model: the encoder, the head's budget, what it
     serves, instead of layers and experts."""
     family = resolved.descriptor
     enc, cfg = resolved.family_config, resolved.config
@@ -1690,7 +1692,7 @@ def info_decision_model(a, resolved, row):
     print()
 
 def plan_decision_command(a):
-    """`coli plan` for a decision model: its weights in RAM, nothing that grows."""
+    """`moe plan` for a decision model: its weights in RAM, nothing that grows."""
     if getattr(a, "ctx", 0):
         sys.exit(f"{C.yel}--ctx does not apply to a decision model{C.r}")
     try:
@@ -1711,7 +1713,7 @@ def plan_decision_command(a):
     print()
 
 def plan_image_command(a):
-    """`coli plan` for an image model: weights per component, two schedules."""
+    """`moe plan` for an image model: weights per component, two schedules."""
     from image_engine import plan_image_model, format_image_plan
     from resource_plan import memory_available
     if getattr(a, "ctx", 0):
@@ -1793,7 +1795,7 @@ def cmd_doctor(a):
         print(json.dumps(report,indent=2) if a.json else format_doctor(report))
         return exit_code(report)
     report=run_doctor(
-        # engine_path was hardcoded to GLM, so `coli doctor` inspected colibri
+        # engine_path was hardcoded to GLM, so `moe doctor` inspected colibri
         # no matter which model it was pointed at: a built kimi_k3/inkling was
         # reported "engine is not built", and a stale colibri would have been
         # reported ready for a model that never runs on it (#783).
@@ -2011,15 +2013,15 @@ def cmd_run(a):
         e=env_for_engine(a,arch)
         # GLM53 accepts cache/layer as a positional numeric argument.  Keep the
         # same cap_for_launch contract used by the persistent gateway so an
-        # explicit `coli run --cap N` reaches the engine instead of being
+        # explicit `moe run --cap N` reaches the engine instead of being
         # silently ignored by the one-shot path.
         cap = cap_for_launch(a.cap, e, 0)
         cmd=[engine,str(cap),"--model",os.path.abspath(a.model),"--prompt",prompt,
              "--greedy",str(ngen_for(a,interactive=True,family=family))]
         sys.exit(subprocess.call(cmd,env=e))
     if arch=="olmoe":
-        # olmoe.c now speaks the gateway's SERVE protocol too (`coli chat`/
-        # `coli web`/`coli serve` use it), but `coli run` predates that and
+        # olmoe.c now speaks the gateway's SERVE protocol too (`moe chat`/
+        # `moe web`/`moe serve` use it), but `moe run` predates that and
         # its one-shot contract is simpler without it: feed exactly one turn
         # over the engine's plain stdin chat loop and close stdin, the engine
         # emits the answer and exits cleanly. No reason to spin up the gateway
@@ -2273,7 +2275,7 @@ def sse_data(lines):
 
 
 def chat_attached(a, base, model_id):
-    """The chat REPL over HTTP against a running `coli serve`.
+    """The chat REPL over HTTP against a running `moe serve`.
 
     Why this exists (the cold-chat cost, measured): spawning a private engine
     pays 34-136 s of resident load on EVERY start, and begins with an empty
@@ -2412,8 +2414,8 @@ def chat_attached(a, base, model_id):
                         rtxt=d.get("reasoning_content")
                         if rtxt and os.environ.get("COLI_SHOW_THINK","1")!="0":
                             # Thinking arrives as its own delta field, and this loop
-                            # used to drop it on the floor: `coli run` streamed the
-                            # model's reasoning while `coli chat` silently hid it
+                            # used to drop it on the floor: `moe run` streamed the
+                            # model's reasoning while `moe chat` silently hid it
                             # (#979). Render it dim and unformatted — it is the
                             # model's scratchpad, not the answer — and keep it out
                             # of the saved reply so history carries content only.
@@ -2581,7 +2583,7 @@ def message_with_images(text):
 # ---- documents in chat (#2431): /file PATH, and coli chat --file PATH ----------------
 #
 # A document goes to the model only when the user names it: `/file PATH` in the chat (it
-# goes with the next message) or `coli chat --file PATH` (with the first). A path is never
+# goes with the next message) or `moe chat --file PATH` (with the first). A path is never
 # picked out of a message's text: text pasted from elsewhere would otherwise read a file
 # from this machine and send it to the server, which `--attach` can put on another host.
 # What is read is bounded and checked first: a regular file (a FIFO or a device would block
@@ -2734,7 +2736,7 @@ def is_local_base(base):
 
 
 def chat_preload(a, base=None):
-    """`coli chat --file`'s documents as one text, which goes with the first message; a
+    """`moe chat --file`'s documents as one text, which goes with the first message; a
     file that cannot be read stops the chat before it starts."""
     blocks = []
     for path in getattr(a, "file", None) or []:
@@ -2756,7 +2758,7 @@ def image_data_uri(path):
 # ---- image models: the REPL, coli run, and the two ways to reach an engine ----
 #
 # The same loop serves a private engine (coli starts qwenimage itself and
-# speaks its line protocol) and a running `coli serve` (POST
+# speaks its line protocol) and a running `moe serve` (POST
 # /v1/images/generations, streamed): the two backends below return the same
 # thing, so drawing, saving and the commands exist once.
 IMAGE_CHAT_COMMANDS = {
@@ -2808,7 +2810,7 @@ class LocalImageBackend:
         self.engine.close()
 
 class RemoteImageBackend:
-    """A running `coli serve` with an image model, over its streamed endpoint."""
+    """A running `moe serve` with an image model, over its streamed endpoint."""
     mode = "attached"
 
     def __init__(self, base, model_id, api_key, info):
@@ -3307,7 +3309,7 @@ def run_tui(a, base):
     return subprocess.call([tui_binary(), "--server", base], env=env)
 
 def cmd_tui(a):
-    """`coli tui`: the TUI attached to a running coli serve (--attach, else localhost:8000), or to a
+    """`moe tui`: the TUI attached to a running coli serve (--attach, else localhost:8000), or to a
     server it starts for --model and stops when the TUI quits. The server's output goes to a log:
     on the terminal it would draw over the interface."""
     if not os.path.exists(tui_binary()):
@@ -3360,7 +3362,7 @@ def cmd_tui(a):
             except subprocess.TimeoutExpired: p.kill()
 
 def cmd_chat(a):
-    # ATTACH: a running `coli serve` beats a private engine every time — the load
+    # ATTACH: a running `moe serve` beats a private engine every time — the load
     # (34-136 s) and the cache warmth survive between sessions. Explicit --attach
     # wins; otherwise probe localhost quietly and use it if it's there. --no-attach
     # forces the old behaviour. The probe costs ~1 ms when nothing is listening.
@@ -3425,7 +3427,7 @@ def cmd_chat(a):
         model_id=default_model_id(resolved)
         banner(f"chat · {model_id} · local server", model=a.model)
         import openai_server
-        # --cap rides along so an explicit `coli chat --cap N` reaches the
+        # --cap rides along so an explicit `moe chat --cap N` reaches the
         # engine (it was silently eaten for years -- disclosed behavior
         # change); absent stays absent, and openai_server translates the
         # missing flag per model arch (cap_for_arch, #379: non-glm gets the
@@ -3631,12 +3633,12 @@ def cmd_chat(a):
 def serve_pidfile(port): return os.path.join(tempfile.gettempdir(), f"coli-serve-{port}.pid")
 def serve_stopfile(port): return os.path.join(tempfile.gettempdir(), f"coli-serve-{port}.stop")
 
-# A stop that needs no rights on the process (#2091). `coli stop` puts this file
+# A stop that needs no rights on the process (#2091). `moe stop` puts this file
 # next to the pidfile and the serve, which watches for it, ends itself the way
 # SIGTERM ends it (the engine drained, its heat saved). Ending a process from
 # outside needs rights on it: a serve started from an administrator console
 # cannot be ended from a normal prompt on Windows (TerminateProcess and taskkill
-# are both denied), and before this `coli stop` said "stopped" all the same.
+# are both denied), and before this `moe stop` said "stopped" all the same.
 def _stop_file_is_ours(path):
     """A stop request from this user. The temp folder is shared on POSIX, so a file
     another user put there is not one (Windows gives every user a %TEMP% of its own)."""
@@ -3723,7 +3725,7 @@ def _serve_cmdline_matches_port(raw, port):
     argv=[part.decode("utf-8","replace") for part in raw.split(b"\0") if part]
     try: coli_i=next(i for i,arg in enumerate(argv) if os.path.basename(arg)=="coli")
     except StopIteration: return False
-    # `coli web` is a serve too, and the one `coli start` runs
+    # `moe web` is a serve too, and the one `moe start` runs
     if coli_i+1>=len(argv) or argv[coli_i+1] not in ("serve","web"):
         return False
     configured=8000
@@ -3749,10 +3751,10 @@ def _serve_engine_env(a, arch):
     return env
 
 def serve_model_id(a):
-    """The API model id `coli serve` announces: --model-id if given, else the id of
+    """The API model id `moe serve` announces: --model-id if given, else the id of
     what was actually loaded. A family can serve checkpoints of different size
     (MiMo-V2.6 Flash and Pro, Qwen3.6 and Qwen3.8-27B), and the family's default
-    named the larger sibling as the smaller one. `coli chat` already asks the
+    named the larger sibling as the smaller one. `moe chat` already asks the
     registry the same way."""
     from family_registry import default_model_id
     return a.model_id or default_model_id(resolve_model(a.model))
@@ -3768,8 +3770,8 @@ def cmd_serve(a):
     need_model(a.model,engine)
     if a.kv_slots>family.limits.max_kv_slots:
         sys.exit(f"{arch} currently supports at most {family.limits.max_kv_slots} KV slot(s)")
-    # pidfile: cosi' `coli stop` spegne tutto con un comando, senza pkill a mano.
-    # EN: pidfile so `coli stop` can shut everything down without manual pkill.
+    # pidfile: cosi' `moe stop` spegne tutto con un comando, senza pkill a mano.
+    # EN: pidfile so `moe stop` can shut everything down without manual pkill.
     pidfile=serve_pidfile(a.port)
     # A serve already on this port gets its pidfile back when this one ends (at once,
     # the port being taken), or coli stop and coli status lose track of it.
@@ -3780,9 +3782,9 @@ def cmd_serve(a):
     try:
         with open(pidfile,"w") as f: f.write(f"{os.getpid()} {a.model}\n")
     except OSError: pass
-    # and the stop request `coli stop` leaves when it cannot end this process itself.
+    # and the stop request `moe stop` leaves when it cannot end this process itself.
     # The watcher ends with the serve: left running in a process that goes on (a test
-    # runner calling cmd_serve), a later `coli stop` of the same port would end that.
+    # runner calling cmd_serve), a later `moe stop` of the same port would end that.
     stopfile=serve_stopfile(a.port)
     if _stop_file_is_ours(stopfile):           # one left from a stop that found no serve
         try: os.unlink(stopfile)
@@ -3842,7 +3844,7 @@ def _pid_alive(pid):
     `os.kill(pid, 0)` is the POSIX idiom, but on Windows os.kill() has no signal
     semantics: for a pid this process did not spawn it raises
     OSError [WinError 87] "The parameter is incorrect" instead of reporting
-    liveness. cmd_stop caught that as "not running", so `coli stop` printed
+    liveness. cmd_stop caught that as "not running", so `moe stop` printed
     "nothing running" while the port was still LISTENING and ~5 GB of engines
     were resident (#1049, reported with a reproduction on Windows 11 native).
     On win32 ask the OS directly instead."""
@@ -3979,16 +3981,16 @@ def _stop_environ(pid):
     return b"\0".join(t.encode("utf-8","replace") for t in pairs)+b"\0"
 
 def cmd_stop(a):
-    """Shut down a running `coli serve` AND its engine — one command, no pkill.
+    """Shut down a running `moe serve` AND its engine — one command, no pkill.
     The engine re-execs itself for OMP tuning, so its process is named `exe`,
     not `glm`: every `pkill -x glm` in history silently killed nothing (that is
     how two 17+5 GB ghost engines OOM'd this box on 2026-07-16). This finds the
     real processes: the pidfile first, then /proc by cmdline/environ — only
-    the requested port's tagged engine and matching `coli serve` wrapper."""
+    the requested port's tagged engine and matching `moe serve` wrapper."""
     banner("stop")
     if a.port is None:
-        # Default 8000, or the port `coli setup` configured: the same server
-        # `coli start` launched is the one `coli stop` stops.
+        # Default 8000, or the port `moe setup` configured: the same server
+        # `moe start` launched is the one `moe stop` stops.
         try:
             from setup_flow import configured_port
             a.port=configured_port(8000)
@@ -4066,7 +4068,7 @@ def ui_server():
     return next((c for c in cands if os.path.exists(c)), None)
 
 def cmd_ui(a):
-    """the chat UI (ui/server.py) against a running gateway (`coli serve`), the browser
+    """the chat UI (ui/server.py) against a running gateway (`moe serve`), the browser
     opened on it once it answers"""
     server = ui_server()
     if server is None:
@@ -4098,7 +4100,7 @@ def cmd_ui(a):
 
 def cmd_web(a):
     """serve, and the chat UI (ui/server.py) in front of it: the browser opens on the UI once
-    the engine answers. The UI is what `coli ui` serves, with the gateway as its backend."""
+    the engine answers. The UI is what `moe ui` serves, with the gateway as its backend."""
     need_model(a.model)
     # A wildcard bind is not an address to connect to (Windows refuses 0.0.0.0).
     shown = "127.0.0.1" if a.host in ("0.0.0.0", "") else a.host
@@ -4115,7 +4117,7 @@ def cmd_web(a):
     elif not port_free(a.host, ui_port):
         print(f"{C.yel}port {ui_port} is taken{C.r}: no chat UI (--ui-port picks another); serving the API only, at {api}v1", flush=True)
     else:
-        # The UI exits when this process ends (--exit-with-parent), so `coli stop` (which ends this
+        # The UI exits when this process ends (--exit-with-parent), so `moe stop` (which ends this
         # process by its pid) or a crash does not leave it holding its port. Its stdin is no pipe:
         # on Windows a thread waiting on one (the UI watched for it to close) held it, and a child
         # the UI started, which inherits it, could not start until that read ended (#3140)
@@ -4206,7 +4208,7 @@ def cmd_bench(a):
     print(f"  {C.dim}decode is disk-bound: this takes HOURS on slow hardware. Raise --limit on faster machines.{C.r}\n")
     sys.exit(subprocess.call(cmd, env=e))
 
-#: Le opzioni di precisione di `coli convert`: nome sulla riga di comando e
+#: Le opzioni di precisione di `moe convert`: nome sulla riga di comando e
 #: default. Il parser le dichiara con default=None apposta, cosi' "l'utente
 #: l'ha scritta" e' semplicemente "non e' None" -- vale per --ebits 3,
 #: --ebits=3 e per le abbreviazioni che argparse accetta, senza frugare in
@@ -4245,7 +4247,7 @@ def checkpoint_family(repo):
 CONVERT_DEFAULT_REPO = "zai-org/GLM-5.2-FP8"
 
 def convert_output_refusal(out_dir):
-    """Why `coli convert --model out_dir` must not run, or None. A checkpoint
+    """Why `moe convert --model out_dir` must not run, or None. A checkpoint
     already living there is the tell: --model names the OUTPUT directory,
     and a family that runs its official checkpoint as is needs no conversion
     at all, which is the usual reason someone points convert at one."""
@@ -4317,7 +4319,7 @@ def cmd_convert(a):
     if not a.model:
         sys.exit(f"{C.yel}no output directory given.{C.r}\n"
                  f"  --model <dir> is where the converted model is written")
-    # A support case ran `coli convert --model <dir of a downloaded Qwen3.8>`,
+    # A support case ran `moe convert --model <dir of a downloaded Qwen3.8>`,
     # read --model as "the model to convert", and watched coli start fetching
     # the default repo (GLM-5.2) INTO that directory. --model is the output:
     # refuse to write into a directory that already holds a checkpoint, and
@@ -4334,7 +4336,7 @@ def cmd_convert(a):
     # e' arrivato per primo. Prima di questo, una GLM-5.3-Flash passava per il
     # convertitore di GLM-5.2, che le quantizzava l'embedding perche' il suo nome
     # annidato non corrisponde a nessuna delle sue regole; il contenitore usciva
-    # senza un errore e moriva ore dopo, dentro `coli web`.
+    # senza un errore e moriva ore dopo, dentro `moe web`.
     family = checkpoint_family(a.repo)
     script = family.converter if family else "convert_fp8_to_int4.py"
     if family and not script:
@@ -4416,6 +4418,9 @@ def main():
     common.add_argument("--no-tune-profile",action="store_true",
                         help="ignore a saved measured tuning profile")
     common.add_argument("--ctx",type=int,default=0)
+    common.add_argument("--preset",default=os.environ.get("MOE_PRESET"),
+                        help="answer preset for the server: uncensored (a coding system prompt and "
+                             "sampling defaults for requests that bring none) or off")
     common.add_argument("--gpu",default=None,help="auto, none, or a device list such as 0,1")
     common.add_argument("--vram",type=float,default=0,help="total VRAM budget in GB (0=auto)")
     common.add_argument("--policy",choices=("quality","balanced","experimental-fast"),
@@ -4438,7 +4443,7 @@ def main():
     # reaches the engine verbatim; see colibri.c's coli_resolve_cap().
     common.add_argument("--cap", type=int, default=None, help="cache slots/layer (default: auto)")
     # default None, resolved per command by ngen_for() below. 1024 is a sensible
-    # safety net for a one-shot `coli run`; it is the wrong number for a session
+    # safety net for a one-shot `moe run`; it is the wrong number for a session
     # where the browser shows a "max output tokens" control, because the server
     # clamps to it and the control silently does nothing above 1024 (#889).
     common.add_argument("--ngen", type=int, default=None)  # rete di sicurezza: la fine vera la decidono gli stop token
@@ -4497,7 +4502,7 @@ def main():
     pc=sub.add_parser("chat", parents=[common])
     for flag,kw in image_flags: pc.add_argument(flag,**kw)
     pc.add_argument("--attach", nargs="?", const="http://127.0.0.1:8000", default=None,
-                    help="chat against a running `coli serve` instead of spawning an engine "
+                    help="chat against a running `moe serve` instead of spawning an engine "
                          "(keeps the model loaded and the expert cache warm across chat sessions). "
                          "Bare --attach probes localhost:8000.")
     pc.add_argument("--no-attach", action="store_true",
@@ -4518,7 +4523,7 @@ def main():
     pt.add_argument("--api-key", default=os.environ.get("COLI_API_KEY"))
     ps=sub.add_parser("serve", parents=[common])
     ps.add_argument("--host",default="127.0.0.1"); ps.add_argument("--port",type=int,default=8000)
-    ps.add_argument("--model-id",default=os.environ.get("COLI_MODEL_ID"))
+    ps.add_argument("--model-id",default=os.environ.get("MOE_MODEL_ID"))
     ps.add_argument("--api-key",default=os.environ.get("COLI_API_KEY"))
     ps.add_argument("--cors-origin",action="append",default=None,
                     help="allowed browser origin, repeatable; plain values replace the default list, +ORIGIN adds to it")
@@ -4544,13 +4549,13 @@ def main():
     pworker.add_argument("--ebits",type=int,default=8); pworker.add_argument("--dbits",type=int,default=8)
     pst=sub.add_parser("stop", parents=[common], help="shut down a running coli serve and its engine")
     pst.add_argument("--port",type=int,default=None,
-                     help="port of the server to stop (default 8000, or the one `coli setup` configured)")
+                     help="port of the server to stop (default 8000, or the one `moe setup` configured)")
     pst.add_argument("--dry-run",action="store_true")
     pw=sub.add_parser("web", parents=[common], help="serve + the chat UI in front of it, opened in a browser")
     pw.add_argument("--ui-port", type=int, default=None,
                     help="the chat UI's port (default: the API's --port + 790, 8790 for 8000)")
     for arg,kw in (("--host",dict(default="127.0.0.1")),("--port",dict(type=int,default=8000)),
-                   ("--model-id",dict(default=os.environ.get("COLI_MODEL_ID"))),
+                   ("--model-id",dict(default=os.environ.get("MOE_MODEL_ID"))),
                    ("--api-key",dict(default=os.environ.get("COLI_API_KEY"))),
                    ("--cors-origin",dict(action="append",default=None,
                                          help="allowed browser origin, repeatable; plain values replace the default list, +ORIGIN adds to it")),
@@ -4596,7 +4601,7 @@ def main():
     pset.add_argument("--host",default=None,help="address to serve on (default 127.0.0.1)")
     pset.add_argument("--port",type=int,default=None,help="port to serve on (default 8000)")
     pset.add_argument("--ctx",type=int,default=None,metavar="TOKENS",
-                      help="context the server starts with, kept for `coli start` (0: automatic, "
+                      help="context the server starts with, kept for `moe start` (0: automatic, "
                       "from the memory there is)")
     pset.add_argument("--no-start",action="store_true",help="set up, but do not start the server")
     pset.add_argument("--background",action="store_true",
@@ -4605,13 +4610,27 @@ def main():
     pset.add_argument("--reconfigure",action="store_true",
                       help="choose again even if a setup is already complete")
     pset.add_argument("--list",action="store_true",help="list the catalog against this machine and exit")
-    pset.add_argument("--all",action="store_true",help="also show the models that do not fit")
+    pset.add_argument("--all",action="store_true",help="also show the models that do not fit, and the vendor list")
+    pset.add_argument("--uncensored",action="store_true",
+                      help="show only the uncensored models from Hugging Face (the default here)")
+    pset.add_argument("--hf",default=None,metavar="REPO[:FILE]",
+                      help="any GGUF on Hugging Face: download it, plan it for this machine, and serve it "
+                           "(e.g. --hf mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF "
+                           "--quant IQ3_XXS)")
+    pset.add_argument("--quant",default=None,metavar="NAME",
+                      help="with --hf: which quant to take when the repo holds many (IQ3_XXS, Q4_K_M, ...)")
+    pset.add_argument("--preset",default=None,choices=("uncensored","off"),
+                      help="answer preset kept for `moe start` (default: uncensored for the "
+                           "uncensored models and for --hf, none for the vendor list)")
+    pset.add_argument("--cap",type=int,default=None,metavar="N",
+                      help="qwen36 on the CPU: expert cache slots per layer, the one knob that "
+                           "moves speed on this engine (--ram does nothing for this family)")
     pset.add_argument("--via-windows",choices=("auto","yes","no"),default="auto",
                       help="WSL only: download through Windows' curl.exe (auto: when it measures faster)")
     pset.add_argument("--no-verify",action="store_true",help="skip the checksum of downloaded files")
     pset.add_argument("--json",action="store_true",
                       help="machine-readable result; implies --yes and a background start")
-    pstart=sub.add_parser("start",help="start what `coli setup` configured")
+    pstart=sub.add_parser("start",help="start what `moe setup` configured")
     pstart.add_argument("--background",action="store_true",help="run in the background")
     pstart.add_argument("--no-browser",action="store_true",help="do not open the browser")
     pstart.add_argument("--no-ui",action="store_true",

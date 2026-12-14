@@ -28,6 +28,7 @@ import compaction                   # context compaction memory and prompt helpe
 import v4_dsml                      # vendored DeepSeek V4 DSML reference primitives
 import v41_dsml                     # ...and V4.1's, whose tag names differ by a space
 import image_engine                 # the qwenimage serve protocol, PNG and request rules
+import moe_preset as preset  # the uncensored coding preset (MOE_PRESET / --preset)
 import power                        # the machine's watts and each turn's joules, when joules is installed
 from family_registry import (FamilyConfigError, UnknownFamilyError, family_by_id,
                              display_for, family_ids, resolve_model)
@@ -4461,7 +4462,7 @@ def _image_source_bytes(url):
     sets COLI_IMAGE_ROOT, and then only inside it (resolve() follows symlinks
     before the relative_to() check). The
     clients that used to send paths read the file themselves with the user's
-    own rights and send a data: URI: `coli chat` since this change, `coli web`
+    own rights and send a data: URI: `moe chat` since this change, `moe web`
     always did. Errors stay generic so a reply never confirms a path or its
     permissions."""
     if not isinstance(url, str) or not url:
@@ -5736,8 +5737,8 @@ def template_thinks():
 def tune_chat_prompt(model, text):
     """TEXT as one user message, rendered as this gateway renders a chat request for MODEL
     that sets nothing else: the checkpoint's own template (detect_chat_flavor) and its
-    default reasoning. `coli tune` measures with it, so the request it times is the one
-    `coli serve` is sent. A family-wide template opened <think> for every qwen36
+    default reasoning. `moe tune` measures with it, so the request it times is the one
+    `moe serve` is sent. A family-wide template opened <think> for every qwen36
     checkpoint, and Qwen3-Coder, which has no thinking mode, ended its turn on the first
     token there: no decode speed, and the tune failed (#2590). Qwen3.6 with thinking off
     gets the template's pre-closed block, a state it was trained on (the bare
@@ -6564,7 +6565,7 @@ def generation_options(body, limit):
         maximum_param = "max_tokens"
     if maximum is None:
         # Client omitted max_tokens: honor the operator's configured budget (--max-tokens /
-        # --ngen), not an arbitrary 256 — `coli serve --ngen 32768` must mean 32768 (#382).
+        # --ngen), not an arbitrary 256 — `moe serve --ngen 32768` must mean 32768 (#382).
         # Generation still ends at EOS, so this is a cap, not a target.
         maximum = limit
     temperature = body.get("temperature")
@@ -7307,7 +7308,7 @@ def cap_for_arch(arch, cap, env=None, model=None):
         # V4.1, MiMo, Qwen3.6 and Qwen3.8 only read their argv cap, not RAM_GB.
         # Without --auto-tier the legacy eight slots silently discarded both --ram
         # and RAM_GB (#1666), and Qwen3.8's implicit one slot, Qwen3.6's eight, left
-        # a `coli web` or `coli serve` without --cap or a tune profile reading
+        # a `moe web` or `moe serve` without --cap or a tune profile reading
         # nearly every expert from the disk: the setup passes --auto-tier only
         # for CUDA. Qwen3.8 on a 61 GB box planned 275 slots and started at 1;
         # Qwen3.6 plans 153 at 20 GB, and coli tune measured 105 on a 32 GB laptop.
@@ -7416,7 +7417,7 @@ def decision_head_env(env, model):
 def tune_child_env(env, arch):
     """Apply the engine-local defaults that a direct server launch otherwise misses.
 
-    ``coli chat`` already supplies these values, but users also launch this file
+    ``moe chat`` already supplies these values, but users also launch this file
     directly.  Keep setdefault semantics so every explicit operator setting wins.
     """
     if arch != "deepseek_v4":
@@ -7822,6 +7823,9 @@ class Engine:
         resolved_cap = cap_for_arch(arch, cap, child_env, model=model)
         child_env.pop("COLI_PROFILE_CAP", None)
         child_env.pop("COLI_PLAN_CAP", None)
+        # the uncensored preset is the server's business: the engine refuses an
+        # unknown COLI_* variable by name, and it has no prompts to inject into
+        child_env.pop("MOE_PRESET", None)
         # Own process group on Windows: a CTRL_BREAK sent to the serve
         # process group (the graceful stop, handled as SIGBREAK above) must
         # not reach the engine — the C runtime's default would kill it
@@ -9213,10 +9217,10 @@ class APIHandler(BaseHTTPRequestHandler):
             # POSIX spellings and let the Windows one through. #854's log is pages of
             # `ConnectionAbortedError: [WinError 10053] An established connection was
             # aborted by the software in your host machine` escaping to socketserver,
-            # from a `coli web` start that was otherwise healthy.
+            # from a `moe web` start that was otherwise healthy.
             #
             # The client hung up mid-response. That is not an error here, it is
-            # how HTTP clients behave: `coli chat` polls /health while the model
+            # how HTTP clients behave: `moe chat` polls /health while the model
             # loads and drops each connection as soon as it has its answer, and
             # Ctrl-C during a stream closes the socket by design -- the banner
             # tells the user to do exactly that. Without this, socketserver's
@@ -9589,6 +9593,7 @@ class APIHandler(BaseHTTPRequestHandler):
             # served model answers whatever name was asked for.
             if path != "/v1/systemone":
                 self.check_model(body)
+            preset.apply(path, body)
             if is_image_engine(self.server.engine) and path in TEXT_ENDPOINTS:
                 raise APIError(400, f"`{self.server.model_id}` is an image generation model and "
                                     "does not chat: POST /v1/images/generations instead.",
@@ -11564,7 +11569,7 @@ def serve(model, host="127.0.0.1", port=8000, model_id=None, api_key=None,
                 pending_model_id = family.default_model_id
         model_id = pending_model_id
         server.model_id = model_id
-        server.chat_port = chat_port   # `coli web`'s chat UI: the API's own address sends a browser there
+        server.chat_port = chat_port   # `moe web`'s chat UI: the API's own address sends a browser there
         try:          # what the checkpoint on disk is called (a Clef, a 27B), for the Jev card
             server.display_name = display_for(resolve_model(model))[0]
         except Exception:
@@ -11650,7 +11655,7 @@ def main():
                         help="chat-template family; auto reads model_type from the model's config.json")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--model-id", default=os.environ.get("COLI_MODEL_ID"))
+    parser.add_argument("--model-id", default=os.environ.get("MOE_MODEL_ID"))
     parser.add_argument("--api-key", default=os.environ.get("COLI_API_KEY"))
     parser.add_argument("--cors-origin", action="append", default=None,
                         help="allowed browser origin; repeat as needed (use '*' for any origin). "
@@ -11671,7 +11676,12 @@ def main():
         help="additional Host header value accepted by the DNS-rebinding guard "
              "(reverse proxy / MagicDNS in front of the loopback bind); repeat as needed, "
              "or set COLI_ALLOWED_HOSTS as a comma-separated list")
+    parser.add_argument("--preset", default=os.environ.get("MOE_PRESET"),
+                        help="answer preset: `uncensored` adds the coding system prompt and "
+                             "sampling defaults to requests that bring none (see "
+                             "moe_preset.py). `off` disables it")
     args = parser.parse_args()
+    preset.set_preset(args.preset)
     try:
         resolved = resolve_model(args.model)
     except (FamilyConfigError, UnknownFamilyError) as error:

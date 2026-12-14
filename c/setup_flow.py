@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The one-step setup: `coli setup`, `coli start`, `coli status`, `coli logs`.
+"""The one-step setup: `moe setup`, `moe start`, `moe status`, `moe logs`.
 
     detect -> recommend -> build or fetch the engine -> download -> configure -> start
 
@@ -12,9 +12,9 @@ What the setup writes, all in one folder (setup_home(), overridable with
 COLI_SETUP_HOME):
 
     setup.json          the run configuration: model, engine, backend, the
-                        environment and the launcher arguments `coli start` uses
+                        environment and the launcher arguments `moe start` uses
     install-state.json  the current phase and download progress (read by
-                        `coli status` and the MCP server while a setup runs)
+                        `moe status` and the MCP server while a setup runs)
     logs/serve.log      the server's output when started in the background
     logs/install.log    the output of a background install (MCP)
     runtime/            a prebuilt release, when there is no compiler
@@ -22,6 +22,7 @@ COLI_SETUP_HOME):
 It installs nothing system-wide. When a package is missing it prints the exact
 command for this system and lets the user run it.
 """
+import hashlib
 import http.client
 import json
 import os
@@ -35,6 +36,7 @@ import tarfile
 import tempfile
 import threading
 import time
+import types
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -42,7 +44,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 #: This checkout's own launcher. HERE is where engines are looked for and built
-#: (tests point it elsewhere); `coli stop` always comes from the real one.
+#: (tests point it elsewhere); `moe stop` always comes from the real one.
 COLI_SCRIPT = os.path.join(HERE, "coli")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
@@ -1210,7 +1212,7 @@ def refresh_engine(family, backend, tc, path, out=print, make_args=()):
 
 def refresh_configured(cfg, out=print, tc=None):
     """The configured engine, brought up to date before a start (refresh_engine).
-    A rerun of the setup, or `coli start`, used to start the engine as it was, so
+    A rerun of the setup, or `moe start`, used to start the engine as it was, so
     after a `git pull` the old code kept running (#1852). Only an engine built in
     this checkout: a prebuilt one from a release archive has no sources here. Not
     while a server runs: it keeps the engine it started with. Returns
@@ -1268,7 +1270,7 @@ def resolve_with_fallback(ui, family, entry, decision, tc, hw, requested, failed
 
 
 def ui_port_for(port):
-    """the chat UI's port beside an API's (`coli web`): 790 above it, 8790 for the usual 8000, so two
+    """the chat UI's port beside an API's (`moe web`): 790 above it, 8790 for the usual 8000, so two
     gateways on one machine get two UIs; below it where that would pass 65535"""
     port = int(port)
     return port + 790 if port + 790 <= 65535 else port - 790
@@ -1282,7 +1284,7 @@ def urls(host, port):
 
 
 def run_environment(backend, engine, family, hw):
-    """The environment `coli start` adds for the chosen backend."""
+    """The environment `moe start` adds for the chosen backend."""
     env = {}
     if backend == "vulkan":
         env["COLI_VULKAN"] = "1"
@@ -1306,7 +1308,7 @@ def run_environment(backend, engine, family, hw):
 
 def applies_plan(backend, family):
     """Whether the recorded run passes --auto-tier, which applies the plan the setup
-    prints (the expert cache, RAM_GB) and a `coli tune` profile. CUDA always did. On
+    prints (the expert cache, RAM_GB) and a `moe tune` profile. CUDA always did. On
     Vulkan or the CPU a family with a fixed default cap needs it too, or it runs that
     default whatever the plan said: Qwen3.6 at 8 slots a layer, 3.6 tok/s where the
     plan gives 17.5 (#2003). The GLM engines and OLMoE size their cache themselves
@@ -1314,8 +1316,8 @@ def applies_plan(backend, family):
     return backend == "cuda" or family is None or family.limits.implicit_cap != 0
 
 
-def launcher_args(backend, model_dir, host, port, ctx=0, family=None):
-    """What `coli start` runs."""
+def launcher_args(backend, model_dir, host, port, ctx=0, family=None, model_id=None, cap=None):
+    """What `moe start` runs."""
     args = ["web", "--model", model_dir, "--host", host, "--port", str(port)]
     if backend == "cuda":
         args += ["--gpu", "auto"]
@@ -1323,11 +1325,15 @@ def launcher_args(backend, model_dir, host, port, ctx=0, family=None):
         args.append("--auto-tier")
     if ctx:
         args += ["--ctx", str(int(ctx))]
+    if cap:
+        args += ["--cap", str(int(cap))]
+    if model_id:
+        args += ["--model-id", model_id]
     return args
 
 
 def check_ctx(ctx, family):
-    """`coli setup --ctx`: a context the family can hold, checked before anything is
+    """`moe setup --ctx`: a context the family can hold, checked before anything is
     built or downloaded (#2011)."""
     if ctx < 0:
         raise SetupError("--ctx must be a number of tokens, or 0 for the automatic context")
@@ -1348,8 +1354,15 @@ def saved_ctx(cfg):
     return 0
 
 
-def make_config(*, model_dir, family, entry, engine_info, hw, host, port, status="ready", ctx=0):
+def make_config(*, model_dir, family, entry, engine_info, hw, host, port, status="ready", ctx=0,
+                preset="", cap=None):
     backend = engine_info["backend"]
+    env = run_environment(backend, engine_info["engine"], family, hw)
+    if preset:
+        env["MOE_PRESET"] = preset
+    model_id = None
+    if entry is not None and getattr(entry, "group", "") == "uncensored":
+        model_id = entry.id          # the served name is the one the picker showed
     return {
         "status": status,
         "model": {"id": entry.id if entry else None,
@@ -1363,9 +1376,11 @@ def make_config(*, model_dir, family, entry, engine_info, hw, host, port, status
         "engine_source": engine_info.get("source"),
         "backend": backend,
         "gpu": engine_info.get("gpu"),
-        "env": run_environment(backend, engine_info["engine"], family, hw),
-        "args": launcher_args(backend, model_dir, host, port, ctx, family),
+        "env": env,
+        "args": launcher_args(backend, model_dir, host, port, ctx, family, model_id=model_id,
+                              cap=cap),
         "ctx": ctx,
+        "cap": cap,
         "host": host,
         "port": port,
         "urls": urls(host, port),
@@ -1373,7 +1388,7 @@ def make_config(*, model_dir, family, entry, engine_info, hw, host, port, status
 
 
 def launcher_in(directory):
-    """The `coli` that runs engines from `directory`. An installed layout keeps
+    """The launcher that runs engines from `directory`. An installed layout keeps
     the engines in libexec/colibri and the launcher in bin/: then it is the
     launcher this process was started from."""
     candidate = os.path.join(directory, "coli")
@@ -1483,10 +1498,10 @@ def pick_port(host, preferred, tries=20):
     # OverflowError. Neither is a port setup can advertise.
     if preferred < 1:
         raise SetupError("port must be from 1 to 65535; "
-                         "rerun `coli setup --port PORT`")
+                         "rerun `moe setup --port PORT`")
     if preferred > 65535:
         raise SetupError("no higher port is available (maximum 65535); "
-                         "rerun `coli setup --port PORT` with a lower port")
+                         "rerun `moe setup --port PORT` with a lower port")
     last = min(preferred + tries - 1, 65535)
     for port in range(preferred, last + 1):
         if port_free(host, port):
@@ -1553,7 +1568,7 @@ def server_status(cfg):
 def start_server(cfg, *, background=False, open_browser=True, out=print, wait=5.0, ui=True):
     """Start what the configuration describes. Foreground returns the server's
     exit code; background returns the status after `wait` seconds. ui=False: the
-    API alone (`coli web --no-ui`), for the desktop app, which shows its own UI."""
+    API alone (`moe web --no-ui`), for the desktop app, which shows its own UI."""
     status = server_status(cfg)
     if status["state"] in ("ready", "loading"):
         out(f"  colibri is already running ({status['state']}) on port {cfg['port']}")
@@ -1567,7 +1582,7 @@ def start_server(cfg, *, background=False, open_browser=True, out=print, wait=5.
         save_config(cfg)
     launcher = cfg["launcher"]
     if not os.path.isfile(launcher):
-        raise SetupError(f"the launcher {launcher} is gone; run `coli setup` again")
+        raise SetupError(f"the launcher {launcher} is gone; run `moe setup` again")
     args = list(cfg["args"])
     try:
         family = family_by_id(cfg.get("family"))
@@ -1593,7 +1608,7 @@ def start_server(cfg, *, background=False, open_browser=True, out=print, wait=5.
             return process.wait()
         except KeyboardInterrupt:
             # The server got the same Ctrl+C and drains its engine; give it the
-            # time `coli stop` gives, rather than killing it mid-save.
+            # time `moe stop` gives, rather than killing it mid-save.
             try:
                 return process.wait(timeout=35)
             except (subprocess.TimeoutExpired, KeyboardInterrupt):
@@ -1626,7 +1641,7 @@ def start_server(cfg, *, background=False, open_browser=True, out=print, wait=5.
     status.update(state=status["state"] if status["state"] != "stopped" else "loading",
                   pid=process.pid, log=log)
     out(f"  started in the background (pid {process.pid}); "
-        + ("ready. " if status["state"] == "ready" else "the model is loading (`coli status` "
+        + ("ready. " if status["state"] == "ready" else "the model is loading (`moe status` "
            "says when it is ready). ") + f"Log: {log}")
     print_urls(cfg, out, ui)
     return status
@@ -1634,7 +1649,7 @@ def start_server(cfg, *, background=False, open_browser=True, out=print, wait=5.
 
 def note_foreground_start(pid, cmd):
     """A server in the foreground prints to its terminal, not to serve.log; say so
-    in the log, so that `coli logs` (often run from another terminal) points there
+    in the log, so that `moe logs` (often run from another terminal) points there
     instead of showing an older background run's lines as if they were this one's
     (#1852). Best effort: a log that cannot be written changes nothing else."""
     try:
@@ -1642,7 +1657,7 @@ def note_foreground_start(pid, cmd):
             handle.write(f"\n--- start {time.strftime('%Y-%m-%d %H:%M:%S')} in the foreground "
                          f"(pid {pid}): {' '.join(cmd)}\n"
                          f"--- its output goes to the terminal that started it, not to this log; "
-                         f"`coli start --background` writes it here\n")
+                         f"`moe start --background` writes it here\n")
     except OSError:
         pass
 
@@ -1651,7 +1666,7 @@ def spawn_detached(cmd, **kwargs):
     """Start a process that outlives this call, and reap it when it exits.
 
     Without the waiter a long-lived parent (the MCP server) keeps the exited
-    child as a zombie: kill(pid, 0) then still succeeds, `coli stop` waits its
+    child as a zombie: kill(pid, 0) then still succeeds, `moe stop` waits its
     whole drain window for a process that is already gone, and a finished
     install reads as still running."""
     process = subprocess.Popen(cmd, **kwargs)
@@ -1690,7 +1705,7 @@ def stop_server(cfg, out=print):
                             env=dict(os.environ, COLI_COLOR="0"), stdin=subprocess.DEVNULL)
     text = (result.stdout + result.stderr).strip()
     lines = [re.sub(r"\x1b\[[0-9;]*m", "", line).strip() for line in text.splitlines()]
-    # Keep what `coli stop` reports, not its banner.
+    # Keep what `moe stop` reports, not its banner.
     keep = ("stopping", "stopped", "nothing running", "forced", "would stop", "could not stop",
             "more rights")
     lines = [line for line in lines if any(word in line for word in keep)]
@@ -1798,7 +1813,7 @@ def choose_model(ui, rows, wanted=None, show_all=False):
                 if not row["fits"]:
                     ui.say(f"  note: {row['entry'].name}: {row['reason']}")
                 return row["entry"]
-        raise SetupError(f"unknown model {wanted!r}; `coli setup --list` shows the choices")
+        raise SetupError(f"unknown model {wanted!r}; `moe setup --list` shows the choices")
     fitting = [r for r in rows if r["fits"]]
     if not show_all:
         # A short menu: the recommendation first, then the next smallest
@@ -1808,8 +1823,14 @@ def choose_model(ui, rows, wanted=None, show_all=False):
         more = []
     if not fitting:
         raise SetupError("no model in the catalog fits this machine:\n" +
-                         "\n".join(f"    {r['entry'].name}: {r['reason']}" for r in rows))
-    ui.say("Models that fit this machine")
+                         "\n".join(f"    {r['entry'].name}: {r['reason']}" for r in rows) +
+                         "\n  (`moe setup --all` widens this to every model, `--hf REPO` takes any GGUF "
+                         "from Hugging Face)")
+    uncensored_only = {r["entry"].group for r in fitting} == {"uncensored"}
+    if uncensored_only:
+        ui.say("Uncensored models from Hugging Face that fit this machine")
+    else:
+        ui.say("Models that fit this machine")
     measured = any(r.get("est") for r in fitting)
     if measured:
         ui.say("  (the speed is an estimate of decode here: the bytes a token reads over the "
@@ -1824,9 +1845,15 @@ def choose_model(ui, rows, wanted=None, show_all=False):
         if entry.modality == "image":
             runs = "makes images"
         tag = "  [recommended]" if row["recommended"] else ""
+        if not uncensored_only and entry.group == "uncensored":
+            tag = "  [uncensored]" + tag
         ui.say(f"  {number:>2}) {entry.name:<32} {entry.disk_gb:>7.0f} GB   {runs:<22}{tag}".rstrip())
-        ui.say(f"      {entry.summary}; {est['where'] if est else row['reason']}"
-               + (f"; {entry.license_note}" if entry.license_note else ""))
+        detail = f"      {entry.summary}; {est['where'] if est else row['reason']}"
+        if entry.license_note:
+            detail += f"; {entry.license_note}"
+        ui.say(detail)
+        if entry.origin:
+            ui.say(f"      {entry.origin}")
     hidden = [r for r in rows if not r["fits"]]
     if more:
         ui.say(f"  ({len(more)} more fit too: `--all` lists them, `--model ID` picks one)")
@@ -1835,7 +1862,7 @@ def choose_model(ui, rows, wanted=None, show_all=False):
         for row in hidden:
             ui.say(f"      {row['entry'].name}: {row['reason']}")
     elif hidden:
-        ui.say(f"  ({len(hidden)} more need more RAM or disk: `coli setup --list` shows why)")
+        ui.say(f"  ({len(hidden)} more need more RAM or disk: `moe setup --list` shows why)")
     default = next((i for i, r in enumerate(fitting, 1) if r["recommended"]), 1)
     while True:
         answer = ui.ask(f"Choose a model [Enter = {default}]:", str(default))
@@ -1932,6 +1959,82 @@ def download_model(ui, entry, model_dir, *, via_windows="auto", verify=True, ext
 _STATE_LAST = {"t": 0.0}
 
 
+def hf_model_files(repo, wanted=None, quant=None, token=None):
+    """The GGUF files of a Hugging Face repository the caller meant.
+
+    `wanted` names a file (or a path suffix) exactly; `quant` picks the quant by
+    name (IQ3_XXS, Q4_K_M...). A split model brings all of its parts."""
+    files = setup_download.list_repo_files(repo, "main", token=token)
+    if not files:
+        raise SetupError(f"{repo}: the repository lists no files")
+
+    def is_model_gguf(path):
+        name = path.rsplit("/", 1)[-1].lower()
+        if not name.endswith(".gguf"):
+            return False
+        if name.startswith(("mmproj", "mtp-", "dspark-")) or "imatrix" in name or "ngram" in name:
+            return False
+        part = re.search(r"-(\d{5})-of-(\d{5})\.gguf$", name)
+        return not part or part.group(1) == "00001"
+
+    candidates = [f for f in files if is_model_gguf(f["path"])]
+    if wanted:
+        lowered = wanted.lower()
+        candidates = [f for f in candidates
+                      if f["path"].lower() == lowered or f["path"].lower().endswith(lowered)]
+    if quant:
+        needle = quant.lower()
+        candidates = [f for f in candidates if needle in f["path"].lower()]
+    if not candidates:
+        raise SetupError(f"{repo}: no GGUF matches {quant or wanted or 'the repository'}")
+    if len(candidates) > 1:
+        listing = "\n".join(f"    {f['path']}  {f['size'] / GB:.2f} GB" for f in candidates[:40])
+        raise SetupError(f"{repo}: {len(candidates)} quants match; name one with --quant:\n{listing}")
+    chosen = candidates[0]
+    # every part of a split file, and only those
+    stem = re.sub(r"-\d{5}-of-\d{5}(?=\.gguf$)", "", chosen["path"], flags=re.I)
+    selected = [f for f in files
+                if re.sub(r"-\d{5}-of-\d{5}(?=\.gguf$)", "", f["path"], flags=re.I) == stem]
+    return chosen, selected
+
+
+def install_from_hf(ui, spec, quant, root, *, verify=True, via_windows="auto"):
+    """`moe setup --hf REPO --quant Q`: any GGUF on Hugging Face, downloaded and
+    imported where it lies. Returns the model directory, ready for the planner,
+    the engine choice and the start that follow in cmd_setup."""
+    repo, _, wanted = spec.partition(":")
+    repo = repo.strip().strip("/")
+    if not repo or repo.count("/") != 1:
+        raise SetupError(f"--hf wants a repository as owner/name, got {spec!r}")
+    token = setup_download.hf_token()
+    ui.say(f"  asking {setup_download.endpoint().split('//')[-1]} for {repo}")
+    chosen, selected = hf_model_files(repo, wanted=wanted or None, quant=quant, token=token)
+    total = sum(f["size"] for f in selected)
+    name = chosen["path"].rsplit("/", 1)[-1]
+    slug = re.sub(r"\.gguf$", "", name, flags=re.I)
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", slug).strip("-").lower()[:64] or "hf-model"
+    model_dir = os.path.join(root, slug)
+    ui.say(f"  {name}  {human_size(total)}  ->  {model_dir}")
+    entry = types.SimpleNamespace(id=slug, name=name, repo=repo, revision="main",
+                                  include=tuple(f["path"] for f in selected), exclude=(),
+                                  disk_gb=total / GB)
+    os.makedirs(model_dir, exist_ok=True)
+    download_model(ui, entry, model_dir, via_windows=via_windows, verify=verify)
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "gguf_link.py")
+    ui.say("  writing gguf.json (the importer reads the header and the tokenizer)")
+    result = subprocess.run([sys.executable, script, model_dir], capture_output=True,
+                            encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    if result.returncode != 0:
+        raise SetupError(f"tools/gguf_link.py failed: {(result.stderr or result.stdout).strip()[-600:]}")
+    try:
+        with open(os.path.join(model_dir, "hf_source.json"), "w", encoding="utf-8") as handle:
+            json.dump({"repo": repo, "file": chosen["path"], "revision": "main"}, handle, indent=2)
+    except OSError:
+        pass
+    ui.say(f"  imported: {model_dir}")
+    return model_dir
+
+
 def write_state_throttled(phase, **fields):
     now = time.time()
     if now - _STATE_LAST["t"] >= 1.0:
@@ -1982,13 +2085,66 @@ def plan_summary(model_dir, ctx=0):
     try:
         from resource_plan import build_plan
         plan = build_plan(model_dir, context=ctx) if ctx else build_plan(model_dir)
-    except Exception as error:  # the plan is advice here; `coli plan` reports it fully
+    except Exception as error:  # the plan is advice here; `moe plan` reports it fully
         return f"plan not available ({error})", []
     ram = plan["tiers"]["ram"]
     line = (f"dense part {ram['dense_bytes'] / GB:.1f} GB in RAM, expert cache "
             f"{ram['expert_cache_bytes'] / GB:.1f} GB ({ram['cache_slots_per_layer']} per layer), "
             f"projected hit rate {100 * plan.get('projected_hit_rate', 0):.0f}%")
     return line, list(plan.get("warnings") or [])
+
+
+# The prebuilt engine ships colibri's own server beside it, and `moe start`
+# runs that launcher -- so this fork's server, the one that carries the
+# uncensored preset, has to be installed there too. Otherwise the preset is
+# only ever a file in the repository. The copy is guarded: it lands only when
+# the shipped server is a release this fork was built against, byte for byte
+# modulo line endings; anything else is left alone and said out loud.
+RELEASE_SERVER_SHA256 = {
+    "783726cf80e5881fc4697995ffcf3b69fe78ed1c75244d7db991553293122baf": "v2.4.0",
+}
+FORK_SERVER_FILES = ("openai_server.py", "moe_preset.py")
+
+
+def normalised_digest(path):
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def copy_overlay(name, runtime):
+    source = os.path.join(HERE, name)
+    if not os.path.isfile(source):
+        return
+    target = os.path.join(runtime, name)
+    if os.path.isfile(target) and normalised_digest(target) == normalised_digest(source):
+        return
+    shutil.copyfile(source, target)
+
+
+def install_fork_server(engine_info, out=None):
+    """Put this fork's gateway next to the prebuilt engine. "already",
+    "installed" or "skipped"."""
+    out = out or (lambda text: None)
+    engine = (engine_info or {}).get("engine") or ""
+    runtime = os.path.dirname(os.path.abspath(engine)) if engine else ""
+    shipped = os.path.join(runtime, "openai_server.py")
+    ours = os.path.join(HERE, "openai_server.py")
+    if not os.path.isfile(shipped) or not os.path.isfile(ours):
+        return "skipped"
+    if normalised_digest(shipped) == normalised_digest(ours):
+        for name in FORK_SERVER_FILES:       # a preset module can go missing alone
+            copy_overlay(name, runtime)
+        return "already"
+    release = RELEASE_SERVER_SHA256.get(normalised_digest(shipped))
+    if not release:
+        out("  the engine's release is not one this fork was built against: keeping its "
+            "server, so --preset does nothing (the model and the catalog still work)")
+        return "skipped"
+    for name in FORK_SERVER_FILES:
+        copy_overlay(name, runtime)
+    out(f"  the fork's server installed next to the {release} engine: the uncensored "
+        "preset runs where `moe start` looks")
+    return "installed"
 
 
 def describe_existing(cfg):
@@ -2123,9 +2279,9 @@ def extra_shard_dirs(family_id, saved_env=None):
     """The folders besides model_dir the engine will read shards from (a model split
     across drives): its family's split variable as start_server hands it over, the
     environment's value over the saved configuration's. Before, the launcher looked
-    in model_dir only: shards moved to a second drive with K3_DIRS made `coli start`
-    refuse a working setup, `coli status` call it unfinished, and a rerun of
-    `coli setup` would have downloaded them again (#2091)."""
+    in model_dir only: shards moved to a second drive with K3_DIRS made `moe start`
+    refuse a working setup, `moe status` call it unfinished, and a rerun of
+    `moe setup` would have downloaded them again (#2091)."""
     name = split_dirs_name(family_id)
     if not name:
         return []
@@ -2137,7 +2293,7 @@ def extra_shard_dirs(family_id, saved_env=None):
 
 def remember_split_dirs(cfg, out=print):
     """The split variable set in this environment, kept in the run configuration, so
-    `coli start` from any shell reads the same folders. Returns the configuration
+    `moe start` from any shell reads the same folders. Returns the configuration
     (saved when it changed)."""
     name = split_dirs_name(cfg.get("family"))
     value = os.environ.get(name) if name else None
@@ -2169,17 +2325,19 @@ def config_ready(cfg):
 def cmd_setup(a, ui=None):
     if a.port is not None and not 1 <= a.port <= 65535:
         raise SetupError("port must be from 1 to 65535; "
-                         "rerun `coli setup --port PORT`")
+                         "rerun `moe setup --port PORT`")
     interactive = sys.stdin.isatty() and not a.yes and not a.json
     ui = ui or UI(interactive, quiet=a.json)
     ui.say("colibri setup\n")
     cfg = load_config()
-    picking = bool(a.pick or a.model_dir or a.reconfigure)
+    picking = bool(a.pick or a.model_dir or a.reconfigure or getattr(a, "hf", None))
     requested_ctx = getattr(a, "ctx", None)
+    only_group = "*" if a.all else ("uncensored" if getattr(a, "uncensored", False) else None)
 
     if a.list:
         hw = setup_hw.detect(models_root_for(None, a.dir))
-        rows = _recommend_for(hw, a.dir, "cpu" if a.no_gpu else (a.backend or "auto"))
+        rows = _recommend_for(hw, a.dir, "cpu" if a.no_gpu else (a.backend or "auto"),
+                              only_group=only_group)
         if a.json:
             print(json.dumps([setup_catalog.as_dict(r) for r in rows], indent=2))
         else:
@@ -2243,6 +2401,11 @@ def cmd_setup(a, ui=None):
 
     entry = None
     resume_dir = None
+    if getattr(a, "hf", None):
+        root = models_root_for(None, a.dir or (resume or {}).get("models_root"))
+        model_dir = install_from_hf(ui, a.hf, getattr(a, "quant", None), root)
+        a.model_dir = model_dir
+        a.pick = None
     if resume and not (resume.get("model") or {}).get("id"):
         resume_dir = resume.get("model_dir")
     if a.model_dir or resume_dir:
@@ -2258,13 +2421,14 @@ def cmd_setup(a, ui=None):
                 entry = setup_catalog.by_id(resume["model"]["id"])
             except KeyError:
                 raise SetupError(f"the model of the last setup ({resume['model']['id']}) is not in "
-                                 "the catalog any more: run `coli setup --reconfigure`")
+                                 "the catalog any more: run `moe setup --reconfigure`")
             ui.say(f"Resuming the setup of {entry.name}.")
         else:
             import model_fit
             fit = machine_fit(hw, models_root_for(None, a.dir))
             ui.say(f"Measured: {model_fit.describe(fit)}\n")
-            rows = _recommend_for(hw, a.dir, "cpu" if a.no_gpu else (a.backend or "auto"), fit=fit)
+            rows = _recommend_for(hw, a.dir, "cpu" if a.no_gpu else (a.backend or "auto"),
+                                  fit=fit, only_group=only_group)
             entry = choose_model(ui, rows, wanted=a.pick, show_all=a.all)
         family = family_by_id(entry.family)
         root = models_root_for(entry, a.dir) if not resume else os.path.dirname(resume["model_dir"])
@@ -2311,7 +2475,7 @@ def cmd_setup(a, ui=None):
     elif decision.get("gpu_unused") and ui.interactive and decision["backend"] == "cpu":
         # nothing to install would change it: ask before the download, not after (#2846)
         if not ui.confirm(f"  Continue with {family.display_name} on the CPU?", True):
-            raise SetupError("stopped before the download; `coli setup --reconfigure` "
+            raise SetupError("stopped before the download; `moe setup --reconfigure` "
                              "picks another model")
     engine_info, decision, failed = resolve_with_fallback(ui, family, entry, decision, tc, hw,
                                                           requested, failed)
@@ -2321,6 +2485,7 @@ def cmd_setup(a, ui=None):
             save_config(dict(current, failed_builds=failed))
     engine_info["gpu"] = decision.get("gpu") if engine_info["backend"] != "cpu" else None
     ui.say(f"  engine ready: {engine_info['engine']} ({engine_info['backend']}, {engine_info['source']})")
+    install_fork_server(engine_info, out=ui.say)
 
     if entry is not None:
         extra = extra_shard_dirs(family.id, (resume or {}).get("env"))
@@ -2339,8 +2504,13 @@ def cmd_setup(a, ui=None):
     for warning in warnings:
         ui.say(f"  plan warning: {warning}")
 
+    preset = getattr(a, "preset", None)
+    if preset is None and (getattr(a, "hf", None) or
+                           (entry is not None and getattr(entry, "group", "") == "uncensored")):
+        preset = "uncensored"        # this fork's models bring the preset with them
     cfg = make_config(model_dir=model_dir, family=family, entry=entry, engine_info=engine_info,
-                      hw=hw, host=host, port=port, ctx=ctx)
+                      hw=hw, host=host, port=port, ctx=ctx, preset=preset,
+                      cap=getattr(a, "cap", None))
     cfg["requested_backend"] = requested
     # A GPU this setup found but could not build for: a rerun checks whether
     # the packages arrived and rebuilds (gpu_now_buildable).
@@ -2374,9 +2544,11 @@ def machine_fit(hw, root):
         model_fit.disk_kind(root), (probe or {}).get("devices"), model_fit.measure_cpu_gbs())
 
 
-def _recommend_for(hw, explicit_dir, requested="auto", tc=None, fit=None):
+def _recommend_for(hw, explicit_dir, requested="auto", tc=None, fit=None, only_group=None):
     """The catalog for this machine: each model with its estimated speed on the backend the
-    setup would give its engine here (choose_backend), the best one marked."""
+    setup would give its engine here (choose_backend), the best one marked. `only_group`
+    narrows it to one section of the catalog: "uncensored" (abliterations from Hugging
+    Face, the default of this fork), "*" for everything, None for the catalog's own default."""
     root = models_root_for(None, explicit_dir)
     free = setup_hw.disk_free(root)
     downloaded = {}
@@ -2397,7 +2569,7 @@ def _recommend_for(hw, explicit_dir, requested="auto", tc=None, fit=None):
             backends[family_id] = "cpu"
     return setup_catalog.recommend(hw["memory"].get("total"), free, os_name=host_os(),
                                    machine=hw["os"].get("machine"), downloaded=downloaded,
-                                   fit=fit, backends=backends)
+                                   fit=fit, backends=backends, only_group=only_group)
 
 
 def _finish(ui, cfg, a):
@@ -2426,7 +2598,7 @@ def _finish(ui, cfg, a):
 def cmd_start(a):
     cfg = load_config()
     if not cfg or not config_ready(cfg):
-        raise SetupError("nothing is set up yet (or the setup did not finish): run `coli setup`")
+        raise SetupError("nothing is set up yet (or the setup did not finish): run `moe setup`")
     say = (lambda *_: None) if getattr(a, "json", False) else print
     reason = cuda_unused(cfg)
     if reason:
@@ -2471,7 +2643,7 @@ def cmd_status(a):
         print(json.dumps(report, indent=2))
         return 0
     if not report["configured"]:
-        print("colibri is not set up yet: run `coli setup`")
+        print("colibri is not set up yet: run `moe setup`")
         return 1
     setup = report["setup"]
     model = setup.get("model") or {}
@@ -2487,7 +2659,7 @@ def cmd_status(a):
     elif not setup.get("ready"):
         print(f"{'install':<10}unfinished"
               + (f" ({install['message']})" if install.get("message") else "")
-              + ": run `coli setup` to continue")
+              + ": run `moe setup` to continue")
     server = report.get("server") or {}
     print(f"{'server':<10}{server.get('state', 'not configured')}"
           + (f" (pid {server['pid']})" if server.get("pid") else ""))
@@ -2515,11 +2687,11 @@ def cmd_logs(a):
         except (OSError, ValueError, KeyError):
             status = None
         if status and status["state"] != "stopped":
-            # Started some other way (`coli serve` in a terminal): its output is there.
+            # Started some other way (`moe serve` in a terminal): its output is there.
             print(f"colibri is running ({status['state']}"
                   + (f", pid {status['pid']}" if status.get("pid") else "")
                   + "), started in the foreground: its output is in the terminal that "
-                  "started it; `coli start --background` writes it to this log instead")
+                  "started it; `moe start --background` writes it to this log instead")
         return 1
     print(text)
     return 0
