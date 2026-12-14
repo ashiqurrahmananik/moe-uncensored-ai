@@ -169,6 +169,13 @@ catalog and planner options, the answer preset, the Hugging Face installer, the
 `moe` command and the agent — see [`docs/UPSTREAM.md`](docs/UPSTREAM.md) and
 [`NOTICE`](NOTICE).
 
+## Sponsor
+
+MoE Uncensored AI is free and open source. If it is useful to you, a one-time
+sponsorship keeps the work going:
+
+**[Sponsor on GitHub Sponsors](https://github.com/sponsors/ashiqurrahmananik)** — one-time (or monthly, your choice at checkout).
+
 ## License
 
 Apache License 2.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
