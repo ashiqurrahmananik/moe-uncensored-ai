@@ -18,7 +18,9 @@ permissions:
 
 concurrency:
   group: pages-moe
-  cancel-in-progress: true
+  # Never cancel a deploy in flight: cancellation leaves a failed Pages
+  # deployment behind. Queue instead — two queued runs just publish in order.
+  cancel-in-progress: false
 
 jobs:
   deploy:
