@@ -19,10 +19,7 @@ CUDA card, an NVMe drive.
   model families in the catalog. Logos are trademarks of their owners, shown to identify the models.
 </p>
 <p align="center">
-  <a href="https://buymeacoffee.com/ashiquranik"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=000000" alt="Buy Me a Coffee"></a>
-</p>
-<p align="center">
-  <img src="docs/demo.gif" width="760" alt="Animated demo: moe check, moe agent editing a file, moe smoke passing">
+  <img src="docs/demo-terminal.png" width="760" alt="moe check, moe agent and moe smoke in a terminal">
 </p>
 
 ## Benchmark proof — run it on your machine
