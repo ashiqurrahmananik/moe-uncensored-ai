@@ -102,6 +102,41 @@ mixture-of-experts model: each token touches a small fraction of the weights.
 What speed *you* get depends on your cores, free RAM and disk — measure it
 with `moe smoke`; that is the benchmark.
 
+### Published upstream benchmarks — the same engines on bigger PCs
+
+The figures below are the upstream colibri project's **published base**
+measurements for the same architectures and engine families (their tables in
+`docs/UPSTREAM-README.md`, the vendored original README). An abliteration
+changes the weights' refusal direction, not the geometry, the router or the
+speed — so these are the speeds to expect from the abliterated weights on
+comparable hardware, same quant class. Ours differ in file size where noted
+(the DeepSeek Q2 GGUF is 86.7 GB against the official 167 GB checkpoint;
+the GLM-5.3-Flash UD-IQ2_XXS GGUF is 101.8 GB). Verify on your PC with
+`moe smoke` / `moe compare`.
+
+**The machines:** **A** Ryzen 7 PRO 8700GE desktop (8 cores, 61–64 GB DDR5,
+NVMe, integrated Radeon 780M) · **B** i7-1355U laptop · **C** RTX 3070 8 GB
+in a Threadripper 3945WX box · **D** i5-13500, 62 GB RAM, RTX PRO 4000
+Blackwell SFF (24 GB), two NVMe drives.
+
+**Small models, which run from RAM:**
+
+| Model (published base GGUF) | Download | RAM | Measured decode |
+| --- | --- | --- | --- |
+| Qwen3-Coder-30B-A3B UD-Q4_K_XL | 17.7 GB | 8 / 18 GB | **123.9–124.8 tok/s CUDA, 107.5–109.0 Vulkan (D)**; 26.1–27.5 CPU (A) |
+| Qwen3-Coder-30B-A3B UD-Q3_K_XL (3-bit experts, for 16 GB) | 13.8 GB | 7 / 15 GB | **28.9–30.4 tok/s CPU (A)** |
+| Qwen3.6-35B-A3B | 23 GB | 10 / 20 GB | 6.0 CPU, 9.9 Vulkan integrated (A); 30.0 CUDA (C) |
+| Qwen4-35B-A3B UD-Q4_K_XL | 37 GB | 10 / 28 GB | 78–106 CUDA, 61–65 Vulkan; 9.6–13 CPU (D) |
+
+**Large models, whose experts stream from the disk:**
+
+| Model (published base) | Download | RAM | Measured decode |
+| --- | --- | --- | --- |
+| DeepSeek V4 Flash (284B) | 167 GB official · **86.7 GB Q2 GGUF (ours)** | 16 / 32 GB | 0.93 tok/s with 32 GB (Ryzen 7 5800X), 1.24 with 63 GB (5950X), CPU only; **1.5–1.6 CUDA (RTX 5080, 32 GB, two NVMe)** |
+| Qwen3.8-Flash-Next UD-IQ2_XS | 80 GB | 16 / 54 GB | **55.8–56.6 CUDA, 36.3–36.7 Vulkan (half on the card)**; 7.5–8.2 CPU (D) |
+| GLM-5.2 (744B) | 429 GB | 16 / 24 GB | 0.05–0.1 cold on a 25 GB PC; **1.83 on a 128 GB Ryzen AI Max+ 395**; 9.0–9.2 on 6× RTX 5090 |
+| GLM-5.3-Flash (321B, conversion path) | 328 GB → 195 GB converted · **101.8 GB UD-IQ2_XXS GGUF (ours)** | 25 GB | ~20 s/token warm, 44 s cold (6 cores, 25 GB, ordinary disk) |
+
 ## Quick start (Windows)
 
 ```bat
