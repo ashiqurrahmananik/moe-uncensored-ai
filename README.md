@@ -22,7 +22,7 @@ CUDA card, an NVMe drive.
   <a href="https://buymeacoffee.com/ashiquranik"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=000000" alt="Buy Me a Coffee"></a>
 </p>
 <p align="center">
-  <img src="docs/demo-terminal.png" width="760" alt="moe check, moe agent and moe smoke in a terminal">
+  <img src="docs/demo.gif" width="760" alt="Animated demo: moe check, moe agent editing a file, moe smoke passing">
 </p>
 
 ## Benchmark proof — run it on your machine
@@ -66,6 +66,11 @@ card, CPU engine, `--cap 8 --ctx 8192`):
 | CPU, `--cap 8` (8 expert slots/layer) | **~3.3 tok/s** |
 | CPU, `--cap 32` (2.7 GB cached) | ~2.6 tok/s |
 | Vulkan, 36 of 48 layers on the 2 GB card | ~1.3 tok/s |
+
+<p align="center">
+  <img src="docs/benchmark-bars.gif" width="760" alt="Animated progress bars: CPU cap 8 ~3.3 tok/s, CPU cap 32 ~2.6 tok/s, Vulkan 2 GB card ~1.3 tok/s">
+</p>
+<p align="center"><strong>Reference decode speeds as progress bars</strong> — animated, like the table above.</p>
 
 Why the GPU loses there: a 2 GB card holds no experts, took 9% of the routed
 expert work, and added a handshake per token. Where a bigger card changes the
