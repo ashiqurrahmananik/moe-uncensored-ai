@@ -33,7 +33,7 @@ changed; this table is that notice. The upstream copies are also in git history.
 | `c/moe_preset.py` | new: the uncensored coding preset |
 | `README.md` | replaced by this project's own README; the upstream one is `docs/UPSTREAM-README.md` |
 | `opencode.json` | new: opencode on the local server |
-| `.github/workflows/site.yml` | removed: it publishes the vendored `site/` to this repo's GitHub Pages, which would clobber this project's site. `.github/workflows/pages-moe.yml` (new) publishes `site-moe/` instead, with `cancel-in-progress: false` so a queued deploy is never cancelled into a failed deployment. |
+| `.github/workflows/site.yml` | removed: it publishes the vendored `site/` to this repo's GitHub Pages, which would clobber this project's site. The site is published by GitHub Pages' legacy branch source instead: `site-moe/` copied to `docs/` (`docs/index.html`, `docs/style.css`, `docs/app.js`, `docs/assets/`, `docs/.nojekyll`), Pages source `main` + `/docs`. An Actions workflow (`pages-moe.yml`) was tried first and removed: its runs sat in GitHub's queue for over an hour and never deployed, while branch publishing needs no runner. Edit the site in `site-moe/` and copy it over. |
 
 ## Added by this project
 

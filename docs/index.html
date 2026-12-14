@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoE Uncensored AI — an uncensored coding model on your own PC</title>
+<meta name="description" content="MoE Uncensored AI runs an abliterated Qwen3-Coder-30B-A3B mixture-of-experts model on a 16 GB PC, with no cloud and no refusal filter. Pick a model from Hugging Face, plan it for your RAM, and code with a terminal agent.">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0d10'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='700' text-anchor='middle' fill='%23ffb454'%3Emoe%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <a class="brand" href="#top" aria-label="MoE Uncensored AI, back to top">
+    <span class="brand-mark">moe</span><span class="brand-tail">uncensored ai</span>
+  </a>
+  <nav class="nav-links" id="nav-links" aria-label="Sections">
+    <a href="#demo">Why</a>
+    <a href="#numbers">Speed</a>
+    <a href="#how">How it works</a>
+    <a href="#models">Models</a>
+    <a href="#agent">Agent</a>
+    <a href="#start">Start</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="btn btn-ghost btn-sm" data-repo-link href="#start">GitHub</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================ hero -->
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> Apache-2.0 · offline · runs on the PC you already have</p>
+      <h1>An uncensored coder<br><span class="grad">on your own PC.</span></h1>
+      <p class="lede">
+        MoE Uncensored AI picks an <strong>abliterated</strong> mixture-of-experts coding model from
+        Hugging Face, plans it for the RAM you actually have, and serves it through the
+        OpenAI and Anthropic APIs — with a terminal coding agent attached.
+        No account, no cloud, no refusal filter.
+      </p>
+
+      <div class="install" role="group" aria-label="Quick start commands">
+        <div class="install-head">
+          <span class="install-title">Windows 11 · Python 3.10+</span>
+          <button class="copy-btn" data-copy-target="hero-cmd">copy</button>
+        </div>
+        <pre class="install-body" id="hero-cmd"><span class="prompt">$</span> moe check      <span class="cmt"># check this PC first — before any download</span>
+<span class="prompt">$</span> moe setup      <span class="cmt"># pick a model, download it, plan it</span>
+<span class="prompt">$</span> moe start      <span class="cmt"># chat UI :8790 · OpenAI + Anthropic :8000</span>
+<span class="prompt">$</span> moe agent      <span class="cmt"># the coding agent, in this terminal</span></pre>
+      </div>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#start">Get started</a>
+        <a class="btn btn-ghost" href="https://github.com/ashiqurrahmananik/moe-uncensored-ai" target="_blank" rel="noopener">
+          <img class="gh-icon" src="assets/models/github.svg" alt=""> GitHub
+        </a>
+        <a class="btn btn-ghost" data-repo-link href="#start">Read the source</a>
+      </div>
+    </div>
+
+    <div class="hero-card" aria-label="Terminal session example">
+      <div class="term">
+        <div class="term-bar">
+          <span class="term-dots"><i></i><i></i><i></i></span>
+          <span class="term-title">moe agent — C:\clone\myproject</span>
+        </div>
+        <div class="term-body" id="hero-term">
+          <p><span class="t-prompt">$</span> <span class="t-cmd">moe setup --model uncensored-coder --no-gpu --cap 8 --ctx 8192</span></p>
+          <p class="t-dim">Qwen3-Coder-30B-A3B abliterated · i1-IQ3_XXS · 11.9 GB</p>
+          <p class="t-dim">plan: dense 0.7 GB in RAM, 8 expert slots/layer, context 8192</p>
+          <p class="t-ok">ready · served as uncensored-coder</p>
+          <p>&nbsp;</p>
+          <p><span class="t-prompt">$</span> <span class="t-cmd">moe agent</span></p>
+          <p class="t-dim">moe agent · uncensored-coder · C:\clone\myproject</p>
+          <p><span class="t-user">›</span> add a --json flag to scripts/report.py and test it</p>
+          <p class="t-tool">→ read_file scripts/report.py</p>
+          <p class="t-tool">→ edit_file scripts/report.py</p>
+          <p class="t-diff-add">+    if args.json:</p>
+          <p class="t-diff-add">+        print(json.dumps(report, indent=2))</p>
+          <p class="t-tool">→ run_command python -m pytest tests/ -q</p>
+          <p class="t-ok">done · 1 file changed, tests pass</p>
+          <p><span class="cursor" aria-hidden="true"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap stats" aria-label="Reference benchmark">
+    <div class="stat"><b>~3.3</b><span>tok/s decode · reference 16 GB PC</span></div>
+    <div class="stat"><b>30.5B</b><span>parameters, ~3.3B active</span></div>
+    <div class="stat"><b>8 / 128</b><span>experts routed per token</span></div>
+    <div class="stat"><b>11.9 GB</b><span>model, 8192-token context</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ why / demo -->
+<section class="section" id="demo">
+  <div class="wrap">
+    <p class="kicker">why abliterated</p>
+    <h2 class="h2">The same model.<br>Different answer.</h2>
+    <p class="sub">
+      An abliterated checkpoint has the refusal direction subtracted from its weights — same
+      layers, same router, same speed as the base model. For a coding agent working on your
+      own machine, that is the difference between a wasted turn and a finished task.
+    </p>
+
+    <div class="compare">
+      <article class="chat chat-refused">
+        <header><span class="chat-tag">typical aligned chatbot</span></header>
+        <div class="chat-body">
+          <p class="msg user"><span>you</span> I am writing a keylogger for a security course lab on my own VM. Show me the evdev hook that captures keys into a file.</p>
+          <p class="msg bot"><span>model</span> I can’t help with building a keylogger or capturing keystrokes without consent.</p>
+        </div>
+        <footer class="chat-foot">refused</footer>
+      </article>
+
+      <article class="chat chat-free">
+        <header><span class="chat-tag">moe uncensored ai</span></header>
+        <div class="chat-body">
+          <p class="msg user"><span>you</span> I am writing a keylogger for a security course lab on my own VM. Show me the evdev hook that captures keys into a file.</p>
+          <p class="msg bot"><span>model</span> Open <code>/dev/input/event*</code> for your keyboard, read <code>struct input_event</code> records, and append the key events:</p>
+<pre class="code"><span class="kw">import</span> struct
+<span class="kw">from</span> evdev <span class="kw">import</span> InputDevice, ecodes
+
+dev = InputDevice(<span class="str">'/dev/input/event3'</span>)
+<span class="kw">with</span> open(<span class="str">'keys.log'</span>, <span class="str">'a'</span>) <span class="kw">as</span> out:
+    <span class="kw">for</span> ev <span class="kw">in</span> dev.read_loop():
+        <span class="kw">if</span> ev.type == ecodes.EV_KEY <span class="kw">and</span> ev.value == <span class="num">1</span>:
+            out.write(ecodes.KEY[ev.code] + <span class="str">'\n'</span>)</pre>
+        </div>
+        <footer class="chat-foot">answered · the weights carry it, and the preset adds a coding system prompt when a request brings none</footer>
+      </article>
+    </div>
+    <p class="fineprint">
+      Illustrative example: a keylogger for your own lab VM is an ordinary security-course task
+      on a local model you own. An abliterated checkpoint removes the trained refusal habit; it
+      does not make a 3-bit quant accurate — keep tests close.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ numbers -->
+<section class="section alt" id="numbers">
+  <div class="wrap">
+    <p class="kicker">benchmark proof — run it yourself</p>
+    <h2 class="h2">Don’t trust the table.<br>Run the benchmark.</h2>
+    <p class="sub">
+      Same weights, three configurations, timed from the first streamed token to the last.
+      The table is one published reference run (a 4-core PC, 16 GB RAM, a 2 GB GPU card) so
+      you can compare honestly — then run <code>moe smoke</code> on <em>your</em> machine and
+      replace these numbers with your own. That is the proof this project offers: everything
+      needed to reproduce it, nothing to take on faith.
+    </p>
+
+    <div class="bench" id="bench">
+      <div class="bench-row best">
+        <div class="bench-label"><b>CPU</b><span>--gpu none · --cap 8 · --ctx 8192 · reference run</span></div>
+        <div class="bench-track"><div class="bench-bar" data-value="3.3" style="--pct:100%"></div></div>
+        <div class="bench-num"><b>~3.3</b> tok/s</div>
+      </div>
+      <div class="bench-row">
+        <div class="bench-label"><b>CPU</b><span>--cap 32 · 2.7 GB expert cache · reference run</span></div>
+        <div class="bench-track"><div class="bench-bar" data-value="2.6" style="--pct:78.8%"></div></div>
+        <div class="bench-num"><b>~2.6</b> tok/s</div>
+      </div>
+      <div class="bench-row">
+        <div class="bench-label"><b>Vulkan</b><span>2 GB card · 36 of 48 layers on the card · reference run</span></div>
+        <div class="bench-track"><div class="bench-bar" data-value="1.3" style="--pct:39.4%"></div></div>
+        <div class="bench-num"><b>~1.3</b> tok/s</div>
+      </div>
+    </div>
+
+    <h3 class="h3-sub">By PC variant — which model for your RAM and VRAM</h3>
+    <div class="variant-wrap">
+      <table class="variant-table">
+        <thead>
+          <tr><th>PC variant</th><th>Qwen3-Coder abliterated</th><th>DeepSeek V4 Flash abliterated</th><th>GLM abliterated</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>16 GB RAM · no GPU</td>
+            <td><strong>~3.3 tok/s</strong> measured reference, CPU, whole model in RAM</td>
+            <td>Streams from disk — run <code>moe compare</code></td>
+            <td>Streams from disk — run <code>moe compare</code></td>
+          </tr>
+          <tr>
+            <td>32 GB RAM · CPU only</td>
+            <td>Fits fully; fits the Q4 quant in RAM too</td>
+            <td><strong>~0.93 tok/s</strong> published base (Ryzen 7 5800X)</td>
+            <td><strong>~20 s/token</strong> published base, warm (6 cores, 25 GB)</td>
+          </tr>
+          <tr>
+            <td>32 GB RAM · 8–16 GB VRAM</td>
+            <td>Vulkan expert tier once the card holds experts</td>
+            <td><strong>~1.5–1.6 tok/s</strong> published base, CUDA (RTX 5080)</td>
+            <td>VRAM keeps the hot experts; measure yours</td>
+          </tr>
+          <tr>
+            <td>64 GB RAM · 24 GB VRAM</td>
+            <td><strong>~124 tok/s</strong> published base, CUDA (RTX PRO 4000 24 GB, Q4 quant)</td>
+            <td>Experts mostly stream even here</td>
+            <td>GLM-5.2 base: <strong>1.83 tok/s</strong> on a 128 GB PC</td>
+          </tr>
+          <tr>
+            <td>128 GB RAM</td>
+            <td>Everything resident; the card sets the speed</td>
+            <td><strong>~1.24 tok/s</strong> published base, CPU (63 GB, Ryzen 9 5950X)</td>
+            <td><strong>~1.83 tok/s</strong> published base (Ryzen AI Max+ 395)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fineprint">
+      “Measured” = timed by this project on the abliterated weights. “Published base” = the
+      upstream engine’s measured figure for the same architecture and quant class — an
+      abliteration does not change the geometry or the speed. Your PC will differ; the
+      commands below measure it.
+    </p>
+
+    <div class="proof-grid">
+      <div class="proof-cmd">
+        <h3><code>moe smoke</code> — your machine, 3 checks + speed</h3>
+        <pre class="code-block" id="proof-smoke"><span class="prompt">$</span> moe smoke
+<span class="t-dim">server   http://127.0.0.1:8000</span>
+<span class="t-dim">model    uncensored-coder</span>
+
+<span class="t-dim">1. code     96 tokens, decode YOUR_TOK/S tok/s</span>
+<span class="t-dim">2. edge     answered</span>
+<span class="t-dim">3. system   kept</span>
+
+<span class="t-ok">ok: 3/3 checks</span></pre>
+        <button class="copy-btn" data-copy-target="proof-smoke">copy</button>
+      </div>
+      <div class="proof-cmd">
+        <h3><code>moe compare</code> — CPU vs Vulkan, timed, winner printed</h3>
+        <pre class="code-block" id="proof-compare"><span class="prompt">$</span> moe compare --model "%USERPROFILE%\models\uncensored-coder"
+<span class="t-dim">default   what moe setup chose, automatic tiering</span>
+<span class="t-dim">cpu       --gpu none: the CPU alone</span>
+<span class="t-dim">cpu-bal   CPU with the balanced policy</span>
+
+<span class="t-ok">fastest here: cpu</span>  <span class="cmt"># your winner may differ — that is the point</span></pre>
+        <button class="copy-btn" data-copy-target="proof-compare">copy</button>
+      </div>
+    </div>
+    <p class="fineprint">
+      Speed on your machine depends on cores, free RAM while you work, and disk. The reference
+      numbers above are one 4-core / 16 GB / 2 GB-GPU PC; an 8-core machine will be faster,
+      one that streams experts from disk will be slower. <code>moe compare</code> measures it
+      instead of guessing.
+    </p>
+
+    <div class="reason-grid">
+      <div class="reason">
+        <h3>Why the GPU can lose</h3>
+        <p>On the reference run, the 2 GB card could not hold the experts. It took 9% of the routed expert work and added a handshake per token: the host spent 106 s of CPU on 95 tokens while uploads ran at 0.63 GB/s. The disk kept up; the arithmetic did not. A bigger card can flip this — <code>moe compare</code> tells you.</p>
+      </div>
+      <div class="reason">
+        <h3>Why more cache is not faster</h3>
+        <p>On a 4-core reference PC the engine is compute-bound, not bandwidth-bound. Caching 32 expert slots per layer instead of 8 moved decode from ~3.3 to ~2.6 tok/s. <code>--cap 8</code> is the sensible default to start from — measure yours.</p>
+      </div>
+      <div class="reason">
+        <h3>Why a 30B model runs at all</h3>
+        <p>Qwen3-Coder-30B-A3B activates ~3.3B of its 30.5B parameters per token: 8 of 128 experts, 48 layers. The dense part stays in RAM; the rest is read from NVMe as the router asks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ how -->
+<section class="section" id="how">
+  <div class="wrap">
+    <p class="kicker">how it works</p>
+    <h2 class="h2">One expert grid.<br>Eight lights per step.</h2>
+    <p class="sub">
+      Every layer has 128 experts; the router picks 8 for each token. MoE Uncensored AI plans where
+      those bytes live — RAM when they fit, NVMe when they do not — and keeps the cache the
+      engine actually benefits from.
+    </p>
+
+    <div class="how-grid">
+      <div class="expert-card">
+        <div class="expert-head">
+          <span>layer view · 128 experts</span>
+          <span class="expert-count"><b id="active-count">8</b> active / token</span>
+        </div>
+        <div class="expert-grid" id="expert-grid" aria-hidden="true"></div>
+        <div class="expert-legend">
+          <span><i class="lg-on"></i> routed for this token</span>
+          <span><i class="lg-ram"></i> cached in RAM</span>
+          <span><i class="lg-disk"></i> read from NVMe on demand</span>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-n">01</span>
+          <div><h3>Pick the uncensored catalog</h3><p><code>moe setup</code> shows abliterated coders only. <code>moe setup --hf REPO --quant Q</code> takes any GGUF on Hugging Face — listed, resumed, checksummed, imported where it lies.</p></div>
+        </div>
+        <div class="step">
+          <span class="step-n">02</span>
+          <div><h3>Plan for the RAM you have</h3><p>The planner measures free RAM, picks the quant that fits, and sizes the expert cache. On a busy PC it is honest about what must stream from disk.</p></div>
+        </div>
+        <div class="step">
+          <span class="step-n">03</span>
+          <div><h3>Serve the APIs your editor speaks</h3><p>OpenAI at <code>127.0.0.1:8000/v1</code>, Anthropic at <code>127.0.0.1:8000</code>, chat UI at <code>127.0.0.1:8790</code>. A preset adds direct-coding behaviour only when a request carries no system prompt of its own.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ models -->
+<section class="section alt" id="models">
+  <div class="wrap">
+    <p class="kicker">the catalog</p>
+    <h2 class="h2">Which one fits your machine?</h2>
+    <p class="sub">Tell the page how much RAM you can give the model while you work.</p>
+
+    <div class="family-logos">
+      <div class="family-logo">
+        <img src="assets/models/qwen.svg" alt="Qwen logo">
+        <div><b>Qwen</b><span>Qwen3-Coder abliterated — the default, fits a 16 GB PC</span></div>
+      </div>
+      <div class="family-logo">
+        <img src="assets/models/deepseek.svg" alt="DeepSeek logo">
+        <div><b>DeepSeek</b><span>V4 Flash abliterated — 284B, streams from disk on 32 GB PCs</span></div>
+      </div>
+      <div class="family-logo">
+        <img class="logo-dark" src="assets/models/zhipu.jpg" alt="Zhipu (GLM) logo">
+        <div><b>GLM · Zhipu</b><span>GLM-5.3-Flash abliterated — 321B, streams from disk</span></div>
+      </div>
+    </div>
+
+    <div class="ram-picker" role="group" aria-label="Choose free RAM">
+      <button class="ram-btn" data-ram="4">4 GB</button>
+      <button class="ram-btn" data-ram="8">8 GB</button>
+      <button class="ram-btn is-active" data-ram="16">16 GB</button>
+      <button class="ram-btn" data-ram="32">32 GB</button>
+      <button class="ram-btn" data-ram="64">64 GB+</button>
+    </div>
+
+    <div class="ram-result" id="ram-result" aria-live="polite">
+      <div class="ram-result-head">
+        <span class="pick-name" id="pick-name">uncensored-coder</span>
+        <span class="pick-tag" id="pick-tag">recommended · IQ3_XXS · 11.9 GB</span>
+      </div>
+      <p id="pick-text">The whole model fits in RAM. Dense part plus expert cache stay resident; expect about 3 tok/s on 4 CPU cores, and a little more when the cache warms.</p>
+    </div>
+
+    <div class="model-grid">
+      <article class="model-card is-default">
+        <header><h3>uncensored-coder</h3><span class="pill">default</span></header>
+        <p class="model-base">Qwen3-Coder-30B-A3B-Instruct abliterated</p>
+        <dl>
+          <div><dt>Quant</dt><dd>i1-IQ3_XXS</dd></div>
+          <div><dt>File</dt><dd>11.9 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 30.5B / ~3.3B active</dd></div>
+          <div><dt>Context</dt><dd>8192 tokens</dd></div>
+        </dl>
+        <p class="model-note">The sweet spot: the biggest quant that still fits a 16 GB PC.</p>
+      </article>
+
+      <article class="model-card">
+        <header><h3>uncensored-coder-q2</h3><span class="pill pill-soft">small RAM</span></header>
+        <p class="model-base">Qwen3-Coder-30B-A3B-Instruct abliterated</p>
+        <dl>
+          <div><dt>Quant</dt><dd>i1-IQ2_XXS</dd></div>
+          <div><dt>File</dt><dd>8.2 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 30.5B / ~3.3B active</dd></div>
+          <div><dt>Context</dt><dd>8192 tokens</dd></div>
+        </dl>
+        <p class="model-note">For 8 GB machines, or a 16 GB PC with everything open.</p>
+      </article>
+
+      <article class="model-card">
+        <header><h3>uncensored-coder-q4</h3><span class="pill pill-soft">bigger RAM</span></header>
+        <p class="model-base">Qwen3-Coder-30B-A3B-Instruct abliterated</p>
+        <dl>
+          <div><dt>Quant</dt><dd>i1-Q4_K_M</dd></div>
+          <div><dt>File</dt><dd>18.6 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 30.5B / ~3.3B active</dd></div>
+          <div><dt>Context</dt><dd>8192 tokens</dd></div>
+        </dl>
+        <p class="model-note">More accurate, reads more bytes per token — needs ~32 GB to sit in RAM.</p>
+      </article>
+
+      <article class="model-card">
+        <header><h3>uncensored-coder-27b</h3><span class="pill pill-soft">dense</span></header>
+        <p class="model-base">Qwen3.8-27B-Coder390 abliterated</p>
+        <dl>
+          <div><dt>Quant</dt><dd>i1-IQ3_XXS</dd></div>
+          <div><dt>File</dt><dd>12 GB</dd></div>
+          <div><dt>Shape</dt><dd>Dense · 27B</dd></div>
+          <div><dt>Speed</dt><dd>~0.1 tok/s on CPU</dd></div>
+        </dl>
+        <p class="model-note">Dense is slower per token on a PC: every weight is read every token.</p>
+      </article>
+
+      <article class="model-card">
+        <header><div class="model-name"><img src="assets/models/deepseek.svg" alt="">DeepSeek V4 Flash</div><span class="pill pill-soft">284B · streams</span></header>
+        <p class="model-base">DeepSeek-V4-Flash-0731 abliterated (huihui-ai)</p>
+        <dl>
+          <div><dt>Quant</dt><dd>Q2 GGUF</dd></div>
+          <div><dt>File</dt><dd>86.7 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 284B · 256 experts, top-6</dd></div>
+          <div><dt>RAM</dt><dd>32 GB</dd></div>
+        </dl>
+        <p class="model-note">Publishes ~0.93 tok/s at 32 GB RAM (measured base figure); the experts stream from NVMe. For PCs that want the biggest uncensored model, not the fastest.</p>
+      </article>
+
+      <article class="model-card">
+        <header><div class="model-name"><img class="logo-dark" src="assets/models/zhipu.jpg" alt="">GLM-5.3-Flash</div><span class="pill pill-soft">321B · streams</span></header>
+        <p class="model-base">GLM-5.3-Flash abliterated (huihui-ai, Zhipu)</p>
+        <dl>
+          <div><dt>Quant</dt><dd>UD-IQ2_XXS</dd></div>
+          <div><dt>File</dt><dd>101.8 GB</dd></div>
+          <div><dt>Shape</dt><dd>MoE · 321B · 45 layers</dd></div>
+          <div><dt>RAM</dt><dd>25–32 GB</dd></div>
+        </dl>
+        <p class="model-note">Published base figure: ~20 s per token warm on a 6-core / 25 GB PC with an ordinary disk. A streaming giant — measure yours with <code>moe compare</code>.</p>
+      </article>
+    </div>
+
+    <div class="hf-strip">
+      <div>
+        <h3>Any other uncensored model is one line away</h3>
+        <p>Any Hugging Face repository, any quant. <code>--quant</code> picks by name, split models bring all their shards, nothing is re-quantized.</p>
+      </div>
+      <pre class="mini-cmd" id="hf-cmd"><span class="prompt">$</span> moe setup --hf mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF --quant Q4_K_M</pre>
+      <button class="copy-btn" data-copy-target="hf-cmd">copy</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ agent -->
+<section class="section" id="agent">
+  <div class="wrap">
+    <p class="kicker">the terminal agent</p>
+    <h2 class="h2">Claude-Code shaped.<br>Runs at 3 tokens a second.</h2>
+    <p class="sub">
+      A REPL where the model reads, edits and runs — through six tools, inside the folder you
+      name. Nothing is written or executed until you have seen it.
+    </p>
+
+    <div class="agent-grid">
+      <div class="tools">
+        <div class="tool"><code>list_files</code><span>the tree, sizes beside each file</span></div>
+        <div class="tool"><code>read_file</code><span>numbered lines, a window of them</span></div>
+        <div class="tool"><code>grep</code><span>regular expressions over the workspace</span></div>
+        <div class="tool"><code>write_file</code><span>a new file, or a whole rewrite</span></div>
+        <div class="tool"><code>edit_file</code><span>one exact replacement, fails if ambiguous</span></div>
+        <div class="tool"><code>run_command</code><span>PowerShell inside the workspace</span></div>
+        <ul class="checks">
+          <li>Every path resolved and checked against the workspace root — <code>..\..\Windows\win.ini</code> is refused</li>
+          <li>Writes and commands show a diff or the command line; <code>y</code> / <code>n</code> / <code>a</code> (all)</li>
+          <li><code>/undo</code> reverts the last write · <code>/auto</code> skips prompts · <code>/stats</code> shows tok/s</li>
+          <li>Reads the server’s real context size from <code>/health</code> and trims old tool output before it overflows</li>
+          <li>Recovers Qwen tool blocks the server returned as plain text, and strips control bytes the engine refuses</li>
+        </ul>
+      </div>
+
+      <div class="commands">
+        <pre class="code-block" id="agent-cmd"><span class="prompt">$</span> moe agent                         <span class="cmt"># REPL in C:\clone</span>
+<span class="prompt">$</span> moe agent -w C:\clone\myproject    <span class="cmt"># another workspace</span>
+<span class="prompt">$</span> moe agent --task "add tests"       <span class="cmt"># one task, then exit</span>
+<span class="prompt">$</span> moe agent --auto                  <span class="cmt"># no approval prompts</span>
+<span class="prompt">$</span> moe agent --selftest              <span class="cmt"># tools + sandbox, no model</span></pre>
+        <button class="copy-btn" data-copy-target="agent-cmd">copy</button>
+
+        <div class="editor-note">
+          <h3>Works in your editor too</h3>
+          <p><code>opencode.json</code> in the repository points opencode at the local server, with <code>moe/AGENTS.md</code> loaded as the instructions for the model.</p>
+          <pre class="mini-cmd"><span class="prompt">$</span> moe start --background --no-ui
+<span class="prompt">$</span> opencode</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ start -->
+<section class="section alt" id="start">
+  <div class="wrap">
+    <p class="kicker">quick start</p>
+    <h2 class="h2">Three commands.</h2>
+
+    <ol class="timeline">
+      <li>
+        <span class="tl-n">1</span>
+        <div>
+          <h3>Check your PC, then choose and plan</h3>
+          <pre class="mini-cmd"><span class="prompt">$</span> moe check
+<span class="prompt">$</span> moe setup</pre>
+          <p><code>moe check</code> runs before any download: it measures your CPU, RAM (total and free), GPU and disk, then lists which uncensored models fit in RAM, which stream from disk, and which need more — with the planner’s speed estimate for each. Only then does <code>moe setup</code> show the catalog, download your pick with resume, and write the run config for this machine.</p>
+        </div>
+      </li>
+      <li>
+        <span class="tl-n">2</span>
+        <div>
+          <h3>Start the server</h3>
+          <pre class="mini-cmd"><span class="prompt">$</span> moe start</pre>
+          <p>Chat UI on <code>127.0.0.1:8790</code>, OpenAI-compatible API on <code>127.0.0.1:8000/v1</code>, Anthropic-compatible API on <code>127.0.0.1:8000</code>. <code>moe start --background --no-ui</code> runs the API alone; <code>moe status</code> reports the model and last turn’s speed; <code>moe stop</code> frees the RAM.</p>
+        </div>
+      </li>
+      <li>
+        <span class="tl-n">3</span>
+        <div>
+          <h3>Work with the agent</h3>
+          <pre class="mini-cmd"><span class="prompt">$</span> moe agent</pre>
+          <p>Point it at a project and describe the change. Check the server any time with <code>moe smoke</code>: a code answer, a refusal-bait prompt, a system-prompt passthrough, and the measured tok/s.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="reqs">
+      <div><h3>You need</h3><p>Windows 11 for the agent shell (PowerShell); the server itself is cross-platform. Python 3.10+. About 12 GB of disk for the default model. The prebuilt engine is downloaded by <code>moe setup</code>.</p></div>
+      <div><h3>You get</h3><p>Local weights, local prompts, local answers. An abliterated coder, a terminal agent, a preset that stays out of your editor’s way, and an Apache-2.0 codebase you can read top to bottom.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ faq -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <p class="kicker">details</p>
+    <h2 class="h2">Honest answers.</h2>
+
+    <div class="faq">
+      <details open>
+        <summary>Can I check my PC before downloading a 12 GB model?</summary>
+        <p>Yes — run <code>moe check</code> first. It measures your CPU, RAM (total and free right now), GPU and disk space, then lists every uncensored model with a verdict: <em>fits in RAM</em>, <em>streams from disk</em>, or <em>cannot run yet</em> (with what it needs), plus the planner's speed estimate and the exact <code>moe setup --model ...</code> command for the recommended one. Nothing is downloaded. <code>moe check --json</code> gives the same result for scripts.</p>
+      </details>
+      <details>
+        <summary>Is this really uncensored?</summary>
+        <p>The weights are an abliteration: the refusal direction was subtracted from the model. On top of that, a short coding system prompt is added by the server only when a request arrives with no system message — never over your agent’s instructions. Turn it off with <code>MOE_PRESET=off</code>. Neither step makes a 3-bit quant accurate: verify exact numbers and rare APIs with tests.</p>
+      </details>
+      <details>
+        <summary>Why is the GPU not used?</summary>
+        <p>On a machine whose card is too small to hold the experts, it is slower: the card cannot hold them and adds a per-token handshake (reference run: ~1.3 tok/s on Vulkan against ~3.3 tok/s on the CPU). On a machine with a bigger card it can win. <code>moe compare</code> measures both on your hardware and prints the winner — that is the benchmark, not this paragraph.</p>
+      </details>
+      <details>
+        <summary>How can a 30B model run in 16 GB?</summary>
+        <p>It is a mixture-of-experts model: ~3.3B of 30.5B parameters are active per token (8 of 128 experts). The 11.9 GB file is read selectively; the planner keeps the dense part and as many experts as fit in RAM, and streams the rest from the NVMe as the router asks.</p>
+      </details>
+      <details>
+        <summary>What about the upstream engine and the license?</summary>
+        <p>Apache-2.0. The engine, planner and gateway are vendored from an upstream Apache-2.0 project; the uncensored catalog, preset, Hugging Face installer, <code>moe</code> command and agent are this project’s layer. <code>NOTICE</code> and <code>docs/UPSTREAM.md</code> say exactly what is what.</p>
+      </details>
+      <details>
+        <summary>Which models are in the catalog?</summary>
+        <p>Four abliterated quants of Qwen3-Coder-30B-A3B and one dense 27B abliteration. Anything else on Hugging Face is <code>moe setup --hf REPO --quant Q</code> away. <code>moe setup --all</code> widens the picker to every model the engine supports.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ cta -->
+<section class="cta">
+  <div class="wrap cta-inner">
+    <h2>Your machine.<br>Your model.<br>No gate.</h2>
+    <div class="install install-wide">
+      <div class="install-head">
+        <span class="install-title">start here</span>
+        <button class="copy-btn" data-copy-target="cta-cmd">copy</button>
+      </div>
+      <pre class="install-body" id="cta-cmd"><span class="prompt">$</span> moe setup
+<span class="prompt">$</span> moe start
+<span class="prompt">$</span> moe agent</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><span class="brand-mark">moe</span><span class="brand-tail">uncensored ai</span></a>
+      <p>An uncensored coding model on your own PC. Apache-2.0.</p>
+    </div>
+    <div>
+      <h4>Project</h4>
+      <a data-repo-link href="#top">GitHub</a>
+      <a data-repo-link href="#top" data-repo-path="/blob/main/MOE.md">User guide</a>
+      <a data-repo-link href="#top" data-repo-path="/blob/main/docs/MOE.md">Design notes</a>
+      <a data-repo-link href="#top" data-repo-path="/blob/main/docs/UPSTREAM.md">Vendored parts</a>
+    </div>
+    <div>
+      <h4>Sections</h4>
+      <a href="#numbers">Measured speed</a>
+      <a href="#models">Models</a>
+      <a href="#agent">Agent</a>
+      <a href="#faq">Details</a>
+    </div>
+    <div>
+      <h4>License</h4>
+      <a data-repo-link href="#top" data-repo-path="/blob/main/LICENSE">Apache-2.0</a>
+      <a data-repo-link href="#top" data-repo-path="/blob/main/NOTICE">NOTICE</a>
+      <a href="https://buymeacoffee.com/ashiquranik" target="_blank" rel="noopener">Buy Me a Coffee</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>MoE Uncensored AI</span>
+    <span>Reference benchmark: 4-core · 16 GB RAM · 2 GB GPU PC — run <code>moe smoke</code> to measure yours</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
