@@ -68,9 +68,9 @@ card, CPU engine, `--cap 8 --ctx 8192`):
 | Vulkan, 36 of 48 layers on the 2 GB card | ~1.3 tok/s |
 
 <p align="center">
-  <img src="docs/benchmark-bars.gif" width="760" alt="Animated progress bars: CPU cap 8 ~3.3 tok/s, CPU cap 32 ~2.6 tok/s, Vulkan 2 GB card ~1.3 tok/s">
+  <img src="docs/benchmark-bars.png" width="760" alt="Progress bars: CPU cap 8 ~3.3 tok/s, CPU cap 32 ~2.6 tok/s, Vulkan 2 GB card ~1.3 tok/s">
 </p>
-<p align="center"><strong>Reference decode speeds as progress bars</strong> — animated, like the table above.</p>
+<p align="center"><strong>Reference decode speeds as progress bars</strong> — matching the table above.</p>
 
 Why the GPU loses there: a 2 GB card holds no experts, took 9% of the routed
 expert work, and added a handshake per token. Where a bigger card changes the
