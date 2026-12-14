@@ -16,17 +16,14 @@ python -m http.server 8977 --bind 127.0.0.1
    (nav button, footer) is rewritten from that one constant, including the
    deep links to `README.md`, `MOE.md`, `docs/MOE.md` and `LICENSE`.
 2. Publish it any way you like:
-   - **GitHub Pages (live, legacy branch source):** this folder is copied to
-     `docs/` in the repo root (`docs/index.html` etc. plus `docs/.nojekyll`)
-     and Pages serves `main` + `/docs`:
-     `https://ashiqurrahmananik.github.io/moe-uncensored-ai/`
-     Edit here in `site-moe/`, copy the changed files to `docs/`, push —
-     GitHub rebuilds within a minute or two, no Actions runner involved.
-     (An Actions deploy workflow was tried first; its runs sat in GitHub's
-     queue for over an hour without deploying.)
-   - **Any static host** (Netlify, Cloudflare Pages, Vercel): point it at this
-     folder; there is nothing to build. Pages is free and needs no account
-     beyond GitHub, so Vercel is optional.
+   - **Vercel (live):** the project `moe-uncensored-ai` deploys this folder
+     (root directory `site-moe`) on every push to `main`:
+     `https://moe-uncensored-ai.vercel.app/`
+     Manual deploy: `cd site-moe && vercel deploy --prod`.
+   - **GitHub Pages:** tried and turned off — its Actions deploys sat queued
+     without deploying, then Vercel replaced it.
+   - **Any static host** (Netlify, Cloudflare Pages): point it at this
+     folder; there is nothing to build.
 
 ## What is on the page
 

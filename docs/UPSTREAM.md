@@ -33,7 +33,7 @@ changed; this table is that notice. The upstream copies are also in git history.
 | `c/moe_preset.py` | new: the uncensored coding preset |
 | `README.md` | replaced by this project's own README; the upstream one is `docs/UPSTREAM-README.md` |
 | `opencode.json` | new: opencode on the local server |
-| `.github/workflows/site.yml` | removed: it publishes the vendored `site/` to this repo's GitHub Pages, which would clobber this project's site. The site is published by GitHub Pages' legacy branch source instead: `site-moe/` copied to `docs/` (`docs/index.html`, `docs/style.css`, `docs/app.js`, `docs/assets/`, `docs/.nojekyll`), Pages source `main` + `/docs`. An Actions workflow (`pages-moe.yml`) was tried first and removed: its runs sat in GitHub's queue for over an hour and never deployed, while branch publishing needs no runner. Edit the site in `site-moe/` and copy it over. |
+| `.github/workflows/site.yml` | removed: it publishes the vendored `site/` to this repo's GitHub Pages, which would clobber this project's site. The site is hosted on Vercel instead (project `moe-uncensored-ai`, root directory `site-moe`, https://moe-uncensored-ai.vercel.app) — GitHub Pages was enabled, then turned off after its Actions deploys sat queued without deploying and the legacy `/docs` build was superseded by Vercel. Edit the site in `site-moe/`; pushes to `main` auto-deploy. |
 
 ## Added by this project
 
