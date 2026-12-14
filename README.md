@@ -22,26 +22,8 @@ CUDA card, an NVMe drive.
   <a href="https://buymeacoffee.com/ashiquranik"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=000000" alt="Buy Me a Coffee"></a>
 </p>
 <p align="center">
-  <img src="docs/demo.gif" width="760" alt="Animated demo: moe check, moe agent editing a file, moe smoke passing">
+  <img src="docs/demo-terminal.png" width="760" alt="moe check, moe agent and moe smoke in a terminal">
 </p>
-
-## See it
-
-<p align="center">
-  <img src="docs/readme-hero.jpg" width="760" alt="MoE Uncensored AI website hero">
-</p>
-<p align="center"><strong>The website</strong> — guide, benchmarks and model picker at
-<a href="https://ashiqurrahmananik.github.io/moe-uncensored-ai/">ashiqurrahmananik.github.io/moe-uncensored-ai</a></p>
-
-<p align="center">
-  <img src="docs/readme-demo.jpg" width="760" alt="Aligned chatbot refusing vs MoE Uncensored AI answering">
-</p>
-<p align="center"><strong>Same question, different answer</strong> — abliterated weights do the coding task instead of refusing it.</p>
-
-<p align="center">
-  <img src="docs/readme-models.jpg" width="760" alt="Catalog: Qwen, DeepSeek and GLM families with the RAM picker">
-</p>
-<p align="center"><strong>Pick by your RAM</strong> — Qwen fits a 16 GB PC; DeepSeek and GLM stream from disk on 32 GB PCs.</p>
 
 ## Benchmark proof — run it on your machine
 
@@ -67,11 +49,6 @@ refusal direction, not the geometry or the speed; verify yours with
 | 32 GB RAM · 8–16 GB VRAM | Vulkan tier helps once the card can hold experts | ~1.5–1.6 tok/s published base with CUDA (RTX 5080, 32 GB, two NVMe) | experts stream; VRAM tier keeps the hot ones, measure yours |
 | 64 GB RAM · 24 GB VRAM | ~124 tok/s published base with CUDA (`UD-Q4_K_XL`, RTX PRO 4000 24 GB) | published base: experts mostly stream even here | published base GLM-5.2: 1.83 tok/s on a 128 GB PC (Ryzen AI Max+ 395) |
 | 128 GB RAM | everything resident; the card sets the speed | ~1.24 tok/s published base with 63 GB (Ryzen 9 5950X), CPU only | ~1.83 tok/s published base (GLM-5.2, 128 GB) |
-
-<p align="center">
-  <img src="docs/readme-numbers.jpg" width="760" alt="Benchmark proof section of the website: reference bars and the by-PC-variant table">
-</p>
-<p align="center"><strong>Benchmark proof, as on the website</strong> — don't trust the table; run <code>moe smoke</code> on your PC.</p>
 
 Configuration detail for the measured row (4-core PC, 16 GB RAM, 2 GB GPU
 card, CPU engine, `--cap 8 --ctx 8192`):
