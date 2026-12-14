@@ -90,6 +90,7 @@ pre { font-family: var(--mono); }
   cursor: pointer; transition: transform 0.15s, background 0.15s, border-color 0.15s;
 }
 .btn:active { transform: translateY(1px); }
+.btn .gh-icon { height: 18px; width: 18px; filter: invert(1); }
 .btn-sm { height: 34px; padding: 0 13px; font-size: 13px; }
 .btn-primary { background: var(--amber); color: #171106; }
 .btn-primary:hover { background: #ffc473; }
