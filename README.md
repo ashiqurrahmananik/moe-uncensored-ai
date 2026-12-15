@@ -10,6 +10,20 @@ to work with it. It is built for the small PC: 16 GB of RAM, no usable
 CUDA card, an NVMe drive.
 
 <p align="center">
+  <a href="https://github.com/ashiqurrahmananik/moe-uncensored-ai/releases/latest"><img src="https://img.shields.io/github/v/release/ashiqurrahmananik/moe-uncensored-ai?label=download&amp;color=0ab888" alt="Download latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache-2.0 license"></a>
+  <a href="https://moe-uncensored-ai.vercel.app"><img src="https://img.shields.io/badge/Website-Vercel-000000?logo=vercel&amp;logoColor=white" alt="Website on Vercel"></a>
+</p>
+<p align="center">
+  <a href="#which-models"><strong>Models</strong></a> ·
+  <a href="#quick-start-windows"><strong>Install</strong></a> ·
+  <a href="#benchmark-proof--run-it-on-your-machine"><strong>Benchmarks</strong></a> ·
+  <a href="#the-agent"><strong>Agent</strong></a> ·
+  <a href="docs/MOE.md"><strong>Docs</strong></a> ·
+  <a href="#sponsor"><strong>Support</strong></a>
+</p>
+
+<p align="center">
   <img src="assets/models/qwen.svg" height="42" alt="Qwen"> &nbsp;&nbsp;
   <img src="assets/models/deepseek.svg" height="42" alt="DeepSeek"> &nbsp;&nbsp;
   <img src="assets/models/zhipu.jpg" height="42" alt="Zhipu (GLM)">
@@ -136,6 +150,21 @@ Blackwell SFF (24 GB), two NVMe drives.
 
 ## Quick start (Windows)
 
+**One-line install** — clones (or updates) this repo into `~/moe-uncensored-ai`
+and runs `moe check` on your PC. Nothing is installed system-wide:
+
+```powershell
+irm https://raw.githubusercontent.com/ashiqurrahmananik/moe-uncensored-ai/main/install.ps1 | iex
+```
+
+Linux / Mac:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ashiqurrahmananik/moe-uncensored-ai/main/install.sh | bash
+```
+
+Already cloned? Then, from the repo folder:
+
 ```bat
 moe check             :: first: check this PC before downloading anything
 moe setup               :: pick a model, download it, plan it
@@ -152,6 +181,17 @@ single byte is downloaded. Run it first on any new machine.
 wrapper. `moe setup --list` shows the catalog, `moe status` the running model
 and the last turn's speed, `moe stop` frees the RAM.
 
+## Hardware
+
+| Hardware | What to expect |
+| --- | --- |
+| **Windows PC — any GPU or none** | The planner picks CPU or Vulkan per model; on small PCs the CPU alone is usually fastest (`moe compare` measures yours). CUDA builds need compute 8.0+ cards. |
+| **Apple Silicon Mac (M1 or newer)** | Unified memory streams experts well. `moe setup` builds for CPU by default; the Metal graph builds from source with `METAL=1` — see [upstream's Metal docs](docs/metal.md). |
+| **Linux PC** | Same launcher and planner; prebuilt or source-built engine per the upstream release. |
+
+Details and backend trade-offs are in the vendored upstream guide
+([GPUs](docs/UPSTREAM-README.md#gpus), [Apple Silicon](docs/UPSTREAM-README.md#apple-silicon)).
+
 ## The agent
 
 `moe agent` is a REPL in the Claude-Code shape: the model reads and writes
@@ -167,7 +207,31 @@ moe agent --task "add a --json flag to scripts/report.py"
 moe agent --selftest        :: tools and sandbox, without a model
 ```
 
+## Connect your coding tools
+
+The server speaks both APIs, so your existing tools work against the local
+uncensored model — no cloud account, prompts never leave the PC:
+
+- **Built in:** `moe agent` (above)
+- **OpenAI-compatible:** `http://127.0.0.1:8000/v1` — e.g. OpenCode (preconfigured
+  by `opencode.json` in this repo), Aider, Continue
+- **Anthropic-compatible:** `http://127.0.0.1:8000` — e.g. Claude Code
+
+Start the API with `moe start --background --no-ui`, point the tool at the
+base URL, and set the model name to `uncensored-coder` (`moe status` shows
+the served id).
+
 ## Which models
+
+<p><img src="assets/models/qwen.svg" height="20" alt="Qwen"> <strong>Qwen3-Coder-30B-A3B abliterated</strong> — the default; fits a 16 GB PC
+(<code>uncensored-coder</code>, IQ3_XXS 11.9 GB)</p>
+<p><img src="assets/models/deepseek.svg" height="20" alt="DeepSeek"> <strong>DeepSeek V4 Flash abliterated</strong> — 284B streaming MoE for 32 GB PCs
+(<code>uncensored-deepseek-v4-flash</code>, Q2 GGUF 86.7 GB)</p>
+<p><img src="assets/models/zhipu.jpg" height="20" alt="GLM (Zhipu)"> <strong>GLM-5.3-Flash abliterated</strong> — 321B streaming MoE for 32 GB PCs
+(<code>uncensored-glm-53-flash</code>, UD-IQ2_XXS 101.8 GB)</p>
+
+Not sure what fits? Run `moe check` first — it sizes every model against
+your PC before any download.
 
 The catalog offers abliterated coders only. Anything else on Hugging Face is
 one command away — any repository, any quant:
@@ -200,8 +264,13 @@ careless with exact numbers and rare APIs, so keep tests close.
   layer, why an ablation, how the quant is chosen.
 - [`docs/UPSTREAM.md`](docs/UPSTREAM.md) — what is vendored, what is ours, the
   license.
-- [`moe/AGENTS.md`](moe/AGENTS.md) — the instructions opencode loads when it
+- [`moe/AGENTS.md`](moe/AGENTS.md) - the instructions opencode loads when it
   runs on this model; `opencode.json` points an editor at the local server.
+- [Benchmark proof](#benchmark-proof--run-it-on-your-machine) — measured
+  reference figures, published upstream benchmarks, and the two commands
+  (`moe smoke`, `moe compare`) that reproduce them on your PC.
+- [Report a bug or request a model](https://github.com/ashiqurrahmananik/moe-uncensored-ai/issues)
+  — include your `moe check --json` output; it has everything needed to size the problem.
 
 ## Requirements
 
@@ -225,7 +294,9 @@ catalog and planner options, the answer preset, the Hugging Face installer, the
 MoE Uncensored AI is free and open source. If it is useful to you, a one-time
 sponsorship keeps the work going:
 
-**[Buy Me a Coffee](https://buymeacoffee.com/ashiquranik)**
+<p align="center">
+  <a href="https://buymeacoffee.com/ashiquranik"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="42" alt="Buy Me a Coffee"></a>
+</p>
 
 ## License
 
