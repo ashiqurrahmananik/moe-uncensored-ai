@@ -38,6 +38,9 @@ CUDA card, an NVMe drive.
 <p align="center">
   <img src="docs/demo-terminal.png" width="760" alt="moe check, moe agent and moe smoke in a terminal">
 </p>
+<p align="center">
+  <strong><a href="https://github.com/ashiqurrahmananik/moe-uncensored-ai/releases/download/v0.2.0/demo.mp4">&#9654; Watch the 12-second demo (mp4)</a></strong>
+</p>
 
 ## Benchmark proof — run it on your machine
 
