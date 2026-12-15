@@ -1,43 +1,24 @@
 name: Bug report
-description: Report a reproducible defect in Colibri.
-title: "[Bug]: "
+description: Something broke, crashed, or measured wrong on your PC
+labels: [bug]
 body:
-  - type: markdown
+  - type: textarea
+    id: moe-check
     attributes:
-      value: Thanks for taking the time to provide a reproducible report.
-  - type: input
-    id: version
-    attributes:
-      label: Commit or version
-      description: Paste the exact commit hash when possible.
-      placeholder: git rev-parse HEAD
+      label: Your PC (required)
+      description: Run `moe check --json` and paste the whole output. It has your CPU, RAM, GPU, disk — everything needed to size the problem. Nothing private is in it.
+      placeholder: "{ paste moe check --json output here }"
     validations:
       required: true
   - type: textarea
-    id: environment
+    id: what-happened
     attributes:
-      label: Environment
-      description: Include OS, CPU, RAM, GPU/CUDA if enabled, compiler, and storage type.
-      placeholder: Ubuntu 24.04, Ryzen 7950X, 64 GB RAM, NVMe, gcc 13
+      label: What happened?
+      description: The exact command you ran, what you expected, and what happened instead.
     validations:
       required: true
   - type: textarea
-    id: reproduce
+    id: logs
     attributes:
-      label: Reproduction steps
-      description: Include the exact build and run commands with sensitive paths removed.
-    validations:
-      required: true
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected behavior
-    validations:
-      required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: Actual behavior and logs
-      render: shell
-    validations:
-      required: true
+      label: Logs / output
+      description: Terminal output or the relevant lines of the serve log (usually under %LOCALAPPDATA%\colibri\logs on Windows). Please remove anything private.

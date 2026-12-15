@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Discussions — benchmark results & questions
+    url: https://github.com/ashiqurrahmananik/moe-uncensored-ai/discussions
+    about: Share your `moe check --json` / `moe smoke` results or ask how a model fits your PC.
+  - name: Documentation
+    url: https://github.com/ashiqurrahmananik/moe-uncensored-ai/blob/main/MOE.md
+    about: Full user guide — setup, benchmarks, the agent, and the preset.

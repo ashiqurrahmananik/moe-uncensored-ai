@@ -22,6 +22,9 @@ CUDA card, an NVMe drive.
   <a href="docs/MOE.md"><strong>Docs</strong></a> ·
   <a href="#sponsor"><strong>Support</strong></a>
 </p>
+<p align="center">
+  <strong>English</strong> · <a href="docs/lang/README.bn.md">বাংলা</a>
+</p>
 
 <p align="center">
   <img src="assets/models/qwen.svg" height="42" alt="Qwen"> &nbsp;&nbsp;

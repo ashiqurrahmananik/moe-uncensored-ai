@@ -1,26 +1,16 @@
-name: Feature request
-description: Propose a focused improvement to Colibri.
-title: "[Feature]: "
+name: Model or feature request
+description: Request an uncensored model for the catalog, or a feature
+labels: [enhancement]
 body:
   - type: textarea
-    id: problem
+    id: request
     attributes:
-      label: Problem
-      description: What real limitation or workflow problem does this address?
+      label: What do you want?
+      description: The model (Hugging Face repo if you have one) or feature, and why it matters for your PC.
     validations:
       required: true
   - type: textarea
-    id: proposal
+    id: moe-check
     attributes:
-      label: Proposed solution
-    validations:
-      required: true
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-  - type: textarea
-    id: scope
-    attributes:
-      label: Scope and compatibility
-      description: Note effects on the zero-dependency CPU path, CUDA path, model formats, or platforms.
+      label: Your PC (helpful)
+      description: Run `moe check --json` and paste the output so the request can be sized against real hardware.
